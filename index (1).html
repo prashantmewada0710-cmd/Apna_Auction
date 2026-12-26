@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Apna Auction — You vs AI</title>
+<style>
+:root{
+  /* Reference app palette: deep teal bg, teal panels, gold buttons, blue YOU, red AI */
+  --bg:#07161c; --bg2:#0b2f35; --panel:#0a3f48; --panel2:#13807a; --line:rgba(63,224,208,.28);
+  --gold:#ffd34d; --gold2:#e9bf62; --red:#e8323f; --green:#3fe0d0; --cyan:#3fe0d0; --mut:#8fb3b3; --txt:#f2fbfa;
+  --you:#2f7dff; --ai:#e8323f; --teal:#3fe0d0; --you2:#a9c9ff; --ai2:#ffb0b6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(120% 60% at 50% 0%,#0e3a44 0%,var(--bg) 60%) fixed var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:92px}
+body.in-game #app{padding-bottom:24px}
+body.in-game #bottomNav{display:none}
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,11,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logoBall{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd34d 35%,#e07b1f 75%);display:flex;align-items:center;justify-content:center;font-weight:900;color:#5b2d00;font-size:15px;box-shadow:0 4px 14px rgba(255,157,46,.45);flex:none}
+.topbar h1{font-size:17px;margin:0;line-height:1.05;letter-spacing:.2px}
+.topbar .sub{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:2.5px}
+.topRight{margin-left:auto;display:flex;align-items:center;gap:8px}
+.iconBtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:17px}
+.profileChip{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 5px;color:var(--txt);font-size:13px;font-weight:700}
+.avatarSm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#08102b;background:linear-gradient(135deg,var(--gold),var(--gold2))}
+/* ===== Layout / generic ===== */
+main{padding:16px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut);font-size:13px;line-height:1.5}
+.gold{color:var(--gold)}
+.btn{border:none;border-radius:14px;padding:13px 18px;font-weight:800;font-size:15px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300;box-shadow:0 6px 18px rgba(255,211,77,.35);width:100%}
+.btn:active{transform:scale(.98)}
+.btnGhost{background:transparent;border:1px solid var(--line);color:var(--txt);box-shadow:none}
+.btnRed{background:linear-gradient(135deg,#ff5d7d,#e02b4d);color:#fff;box-shadow:0 6px 18px rgba(255,77,109,.3)}
+.btnGreen{background:linear-gradient(135deg,#3fe0d0,#12b981);color:#04301f;box-shadow:0 6px 18px rgba(46,230,168,.28)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,197,49,.16);color:var(--gold);border:1px solid rgba(255,197,49,.4)}
+.badge.pro{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300;border:none}
+.badge.blue{background:rgba(67,217,255,.14);color:var(--cyan);border-color:rgba(67,217,255,.35)}
+.badge.red{background:rgba(255,77,109,.14);color:#ffb0b6;border-color:rgba(255,77,109,.35)}
+/* ===== Home ===== */
+.greet{font-size:23px;font-weight:900;margin:2px 0 2px}
+.greetSub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.stats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.statBox{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.statBox .n{font-size:21px;font-weight:900}
+.statBox .l{font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.4px;margin-top:2px}
+.modeCard{position:relative;overflow:hidden;border-radius:20px;padding:18px;margin-bottom:12px;border:1px solid var(--line);text-align:left;width:100%;color:var(--txt);background:linear-gradient(130deg,#1b2a63,#0a3f48 60%)}
+.modeCard::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,197,49,.35),transparent 70%)}
+.modeCard .tag{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.modeCard .t{font-size:21px;font-weight:900;margin:3px 0}
+.modeCard .d{font-size:13px;color:var(--mut);max-width:75%}
+.modeCard .go{margin-top:10px;display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300;font-weight:900;font-size:13px;padding:8px 14px;border-radius:999px;position:relative;z-index:1}
+.modeCard.live{background:linear-gradient(130deg,#5a1230,#181036 60%)}
+.modeCard.live .tag{color:#ffb0b6}
+.modeCard.live .go{background:linear-gradient(135deg,#ff5d7d,#e02b4d);color:#fff}
+.modeCard.mega{background:linear-gradient(130deg,#063d36,#101c3d 60%)}
+.modeCard.mega .tag{color:var(--green)}
+.modeCard.mega .go{background:linear-gradient(135deg,#3fe0d0,#12b981);color:#04301f}
+.secTitle{font-size:16px;font-weight:900;margin:18px 2px 10px;display:flex;align-items:center;gap:8px}
+.secTitle .right{margin-left:auto;font-size:12px;color:var(--gold);font-weight:700;background:none;border:none}
+.chartWrap{display:flex;align-items:flex-end;gap:5px;height:118px;padding-top:8px}
+.chartCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chartBars{display:flex;align-items:flex-end;gap:2px;height:84px;width:100%;justify-content:center}
+.barYou{width:9px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--gold),var(--gold2));min-height:3px}
+.barAi{width:4px;border-radius:3px 3px 0 0;background:var(--red);min-height:3px}
+.chartCol .cap{font-size:9px;color:var(--mut)}
+.legendRow{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-top:8px}
+.dotY,.dotA{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.dotY{background:var(--gold2)} .dotA{background:var(--red)}
+.actionRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.actBtn{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 6px;color:var(--txt);text-align:center}
+.actBtn .ic{font-size:20px;display:block;margin-bottom:5px}
+.actBtn span{font-size:12px;font-weight:800}
+.actBtn small{display:block;color:var(--mut);font-size:10px;margin-top:2px}
+.proBanner{background:linear-gradient(130deg,#4d3400,#1a1430 65%);border:1px solid rgba(255,197,49,.45);border-radius:20px;padding:16px;margin:14px 0}
+.proBanner h3{margin:0 0 4px;color:var(--gold)}
+.histRow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.histRow:last-child{border-bottom:none}
+.winLose{font-weight:900;font-size:11px;padding:3px 8px;border-radius:999px}
+.winLose.w{background:rgba(46,230,168,.15);color:var(--green)}
+.winLose.l{background:rgba(255,77,109,.15);color:#ffb0b6}
+.titleChip{display:inline-block;font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:0 6px 8px 0;background:var(--panel)}
+.titleChip.owned{color:#1b1300;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none}
+.voteRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.voteRow:last-child{border-bottom:none}
+.voteBtn{flex:none;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px}
+.voteBtn.voted{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300;border:none}
+.voteBar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.voteBar i{display:block;height:100%;background:var(--gold2);border-radius:99px}
+/* ===== Play / editions ===== */
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;border:none;background:transparent;color:var(--mut);font-weight:800;font-size:12px;padding:10px 3px;border-radius:10px}
+.seg button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300}
+.edGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.edCard{text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:16px;padding:13px;color:var(--txt);position:relative}
+.edCard.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 8px 20px rgba(255,197,49,.18)}
+.edCard .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#08102b;background:linear-gradient(135deg,var(--gold),var(--gold2));margin-bottom:8px}
+.edCard .nm{font-weight:900;font-size:14px}
+.edCard .ds{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.4}
+.edCard .lock{position:absolute;top:10px;right:10px;font-size:11px;font-weight:900;color:var(--gold)}
+.sumRow{display:flex;gap:10px;text-align:center;margin:12px 0}
+.sumRow>div{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.sumRow .n{font-weight:900;font-size:16px}
+.sumRow .l{font-size:10px;color:var(--mut);font-weight:700;letter-spacing:.5px}
+/* ===== Game ===== */
+.scoreTop{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:12px}
+.sideBox{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.sideBox .who{font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold)}
+.sideBox.aiSide .who{color:var(--ai2)}
+.sideBox .purse{font-size:19px;font-weight:900;margin:2px 0}
+.sideBox .slots{font-size:11px;color:var(--mut);font-weight:700}
+.vsMid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.vsMid .vs{font-weight:900;font-style:italic;color:var(--mut);font-size:15px}
+#timerNum{font-size:22px;font-weight:900;color:var(--gold);line-height:1}
+#timerNum.low{color:var(--red)}
+.playerCard{background:linear-gradient(165deg,#13807a,#0a3f48 65%);border:2px solid var(--teal);border-radius:24px;padding:20px 16px 16px;text-align:center;position:relative;overflow:hidden;margin-bottom:12px}
+.playerCard::before{content:"";position:absolute;inset:auto -40px -70px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,197,49,.22),transparent 70%)}
+.bigAvatar{width:150px;height:164px;border-radius:26px;margin:2px auto 10px;overflow:hidden;border:3px solid rgba(255,255,255,.85);box-shadow:0 14px 32px rgba(0,0,0,.5);position:relative;z-index:1}
+.pVis{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.pVis::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.10) 0 10px,transparent 10px 22px)}
+.pVisRating{position:absolute;top:4px;right:12px;font-size:32px;font-weight:900;color:rgba(255,255,255,.38);z-index:1}
+.pVisInit{font-size:46px;font-weight:900;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.55);z-index:1;line-height:1}
+.pVisIcon{width:36px;height:36px;z-index:1;margin-top:6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+.pVisTeam{margin-top:8px;font-size:11px;font-weight:900;letter-spacing:2px;background:rgba(0,0,0,.38);color:#fff;padding:4px 12px;border-radius:999px;z-index:1}
+.pName{font-size:24px;font-weight:900;line-height:1.15;position:relative;z-index:1}
+.pMeta{color:var(--mut);font-size:13px;font-weight:700;margin-top:4px;position:relative;z-index:1}
+.pBadges{margin-top:9px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.ratingStars{color:var(--gold);font-size:14px;letter-spacing:2px;margin-top:6px;position:relative;z-index:1}
+.baseRow{display:flex;justify-content:center;gap:10px;margin-top:12px;position:relative;z-index:1}
+.baseBox{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:14px;padding:8px 16px}
+.baseBox .l{font-size:10px;color:var(--mut);font-weight:800;letter-spacing:1px}
+.baseBox .v{font-size:18px;font-weight:900;color:var(--gold)}
+.soldStamp{position:absolute;top:14px;right:12px;transform:rotate(10deg);font-weight:900;font-size:13px;letter-spacing:1px;padding:6px 12px;border-radius:10px;border:2px solid #fff;color:#fff;background:var(--gold);z-index:2}
+.soldStamp.you{background:var(--you)}
+.soldStamp.ai{background:var(--ai)}
+.soldStamp.unsold{border-color:var(--red);color:#ffb0b6;background:rgba(50,8,20,.85)}
+.bidStatus{text-align:center;margin:4px 0 10px;min-height:26px}
+.bidStatus .big{font-size:17px;font-weight:900}
+.bidStatus .small{font-size:12px;color:var(--mut)}
+.timerBarWrap{height:9px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:14px}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:99px;transition:width .1s linear}
+#timerBar.low{background:linear-gradient(90deg,#e02b4d,#ff5d7d)}
+.bidChips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.chip{border:1px solid rgba(255,197,49,.5);background:rgba(255,197,49,.10);color:var(--txt);border-radius:16px;padding:11px 2px;text-align:center}
+.chip .amt{font-size:16px;font-weight:900;color:var(--gold)}
+.chip .sub{font-size:10px;color:var(--mut);font-weight:700}
+.chip:active{transform:scale(.96)}
+.chip:disabled{opacity:.38}
+.gameActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.gameActions.single{grid-template-columns:1fr}
+.chatBubble{background:rgba(255,77,109,.13);border:1px solid rgba(255,77,109,.4);border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:13px;margin-bottom:10px;display:none}
+.chatBubble b{color:#ffb0b6}
+.feed{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:11px 13px;min-height:74px;margin-bottom:12px}
+.feed div{font-size:12.5px;padding:2.5px 0;color:var(--mut)}
+.feed div:first-child{color:var(--txt);font-weight:700}
+.feed .f-you{color:var(--you2)} .feed .f-ai{color:var(--ai2)} .feed .f-good{color:var(--teal)}
+.teams2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teamBox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px;min-height:90px}
+.teamBox h4{margin:0 0 8px;font-size:12px;letter-spacing:1px}
+.teamBox.you h4{color:var(--you2)} .teamBox.ai h4{color:var(--ai2)}
+.miniP{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.miniP:last-child{border-bottom:none}
+.miniP .pr{color:var(--gold);font-weight:800;flex:none}
+.emptySlot{font-size:11px;color:var(--mut);padding:3px 0}
+/* ===== Result ===== */
+.resultHero{text-align:center;padding:22px 16px}
+.resultHero .bigScore{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0 4px}
+.resultHero .sc{text-align:center}
+.resultHero .sc .n{font-size:44px;font-weight:900;line-height:1}
+.resultHero .sc .l{font-size:11px;font-weight:900;letter-spacing:2px}
+.resultHero .vsT{font-size:18px;color:var(--mut);font-weight:900;font-style:italic}
+.scoreTable{width:100%;border-collapse:collapse;font-size:13.5px}
+.scoreTable th,.scoreTable td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+.scoreTable th:first-child,.scoreTable td:first-child{text-align:left}
+.scoreTable th{color:var(--mut);font-size:11px;letter-spacing:1px}
+.scoreTable .tot td{font-weight:900;font-size:16px;border-bottom:none;color:var(--gold)}
+.teamListP{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.teamListP:last-child{border-bottom:none}
+.teamListP .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#fff}
+.teamListP .pr{margin-left:auto;font-weight:900;color:var(--gold);flex:none}
+/* ===== Leaderboard / cards ===== */
+.lbRow{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.lbRow:last-child{border-bottom:none}
+.lbRank{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;background:var(--panel2);border:1px solid var(--line)}
+.lbRow.top1 .lbRank{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1b1300;border:none}
+.lbRow.top2 .lbRank{background:#c9d4e8;color:#14204a;border:none}
+.lbRow.top3 .lbRank{background:#e0975a;color:#2b1600;border:none}
+.lbRow.me{background:rgba(255,197,49,.09);border-radius:12px}
+.lbScore{margin-left:auto;font-weight:900;font-size:16px}
+.cardsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cardTile{background:linear-gradient(165deg,#13807a,#0a3f48);border:1px solid rgba(255,197,49,.3);border-radius:18px;padding:14px 10px;text-align:center;color:var(--txt)}
+.cardTile .av{width:56px;height:56px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#fff;border:2px solid rgba(255,255,255,.8)}
+.cardTile .nm{font-weight:900;font-size:13px;line-height:1.25;min-height:32px}
+.cardTile .mt{font-size:11px;color:var(--mut);margin-top:2px}
+/* ===== Bottom nav / modal / toast ===== */
+#bottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:flex;background:rgba(8,12,30,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:40;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+#bottomNav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;font-weight:800;padding:6px 0}
+#bottomNav button .ic{display:block;font-size:19px;margin-bottom:2px}
+#bottomNav button.on{color:var(--gold)}
+.modalOverlay{position:fixed;inset:0;background:rgba(2,4,12,.78);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.modalOverlay.show{display:flex}
+.modalBox{background:linear-gradient(165deg,#1a2560,#101736);border:1px solid rgba(255,197,49,.35);border-radius:22px;padding:20px;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;animation:fadeIn .2s ease}
+.modalBox h2{margin:0 0 6px;font-size:20px}
+.modalBox h3{margin:14px 0 6px;font-size:15px}
+.xBtn{float:right;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font-size:16px}
+.inp{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--txt);font-size:15px;margin:8px 0 12px;outline:none}
+.inp:focus{border-color:var(--gold)}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:104px;background:#13807a;border:1px solid rgba(255,197,49,.5);color:var(--txt);font-weight:800;font-size:14px;padding:12px 18px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+body.in-game #toast{bottom:26px}
+.spinner{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,197,49,.25);border-top-color:var(--gold);margin:16px auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.roomCode{font-size:36px;font-weight:900;letter-spacing:8px;text-align:center;color:var(--gold);background:rgba(0,0,0,.3);border:1px dashed rgba(255,197,49,.6);border-radius:16px;padding:14px;margin:12px 0}
+.qrBox{width:170px;height:170px;background:#fff;border-radius:14px;margin:12px auto;padding:10px;display:grid;grid-template-columns:repeat(15,1fr);gap:1px}
+.qrBox i{background:#fff} .qrBox i.b{background:#111}
+.spinStage{background:rgba(0,0,0,.35);border:1px solid rgba(255,197,49,.5);border-radius:20px;padding:26px 12px;text-align:center;margin:12px 0;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.howList{margin:6px 0 0;padding-left:19px;font-size:13.5px;line-height:1.65;color:#cfd7f5}
+.howList b{color:#fff}
+.kbdRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="logoBall">AA</div>
+    <div><h1>Apna Auction</h1><div class="sub">YOU vs AI</div></div>
+    <div class="topRight">
+      <button class="iconBtn" id="langBtn" onclick="toggleLang()" title="Language" style="font-size:12px;font-weight:900;width:auto;padding:0 10px">हिंदी</button>
+      <button class="iconBtn" id="soundBtn" onclick="toggleSound()" title="Sound">🔊</button>
+      <button class="profileChip" onclick="openProfile()"><span class="avatarSm" id="topAvatar">?</span><span id="topName">Guest</span><span id="topPro"></span></button>
+    </div>
+  </div>
+
+  <main>
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="greet">Hi, <span id="greetName" class="gold">Guest</span> 👋</div>
+    <div class="greetSub" id="greetSub">Today's auction is waiting for you. Beat the AI!</div>
+    <div class="stats3">
+      <div class="statBox"><div class="n"><span id="stStreak">0</span> 🔥</div><div class="l">DAY STREAK</div></div>
+      <div class="statBox"><div class="n" id="stBest">–</div><div class="l">BEST SCORE</div></div>
+      <div class="statBox"><div class="n" id="stGames">0</div><div class="l">GAMES PLAYED</div></div>
+    </div>
+
+    <button class="modeCard" onclick="startGame('quick')">
+      <div class="tag">QUICK • 5 vs 5</div><div class="t">⚡ Apna Auction 5v5</div>
+      <div class="d">₹50 Cr • Buy 5 players • 10 players in auction • 10 sec timer</div>
+      <span class="go">Play Now →</span>
+    </button>
+    <button class="modeCard mega" onclick="startGame('mega')">
+      <div class="tag">MEGA • 11 vs 11</div><div class="t">🏆 Mega Auction</div>
+      <div class="d">₹100 Cr • Build your full XI • 25 players • 8 sec timer • Build full team shape</div>
+      <span class="go">Play Mega →</span>
+    </button>
+    <button class="modeCard" style="background:linear-gradient(130deg,#4d3400,#181036 60%)" onclick="startGame('biggest')">
+      <div class="tag" style="color:var(--gold)">BIGGEST • 25-PLAYER SQUAD</div><div class="t">👑 Biggest Auction</div>
+      <div class="d">₹250 Cr • Build a 25-player squad (min 23 confirmed) • 60 players in auction • All FREE</div>
+      <span class="go">Play Biggest →</span>
+    </button>
+    <button class="modeCard live" onclick="startLive()">
+      <div class="tag">LIVE • REAL BIDDING WAR</div><div class="t">⚔️ Live Bidding War</div>
+      <div class="d">5v5 vs a real player • ₹50 Cr each • Unlimited matches • All FREE 🎉</div>
+      <span class="go">Find Opponent →</span>
+    </button>
+
+    <div class="modeCard" style="background:linear-gradient(130deg,#053d2c,#101c3d 60%)">
+      <div class="tag" style="color:#3fe0d0">ONLINE • 1V1 WITH A FRIEND</div><div class="t">👥 Play With a Friend</div>
+      <div class="d">Create a Custom Room → send the code on WhatsApp → your friend joins, match auto-starts! Choose Quick 5v5 or Mega 11v11.</div>
+      <button class="go" style="border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;position:relative;z-index:1" onclick="openRoom()">Create Custom Room →</button>
+    </div>
+    <div class="modeCard" style="background:linear-gradient(130deg,#3b2a63,#0a3f48 60%)">
+      <div class="tag" style="color:#c4b5fd">SAME PHONE • 2 PLAYERS</div><div class="t">👥 Same Phone 2P</div>
+      <div class="d">Pass-and-play bidding with a friend on one phone — choose a format:</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1">
+        <button class="go" style="border:none" onclick="startSamePhone('quick')">Quick 5v5</button>
+        <button class="go" style="border:none;background:linear-gradient(135deg,#3fe0d0,#12b981);color:#04301f" onclick="startSamePhone('mega')">Mega 11v11</button>
+        <button class="go" style="border:none;background:linear-gradient(135deg,#c4b5fd,#8b5cf6);color:#fff" onclick="startSamePhone('biggest')">👑 Biggest 25</button>
+      </div>
+    </div>
+    <div class="secTitle">📅 Last 10 Games <button class="right" onclick="showScreen('ranks')">Leaderboard →</button></div>
+    <div class="panel" style="margin-bottom:6px">
+      <div id="chartArea"></div>
+      <div class="legendRow"><span><span class="dotY"></span>Your score</span><span><span class="dotA"></span>AI / Rival score</span><span style="margin-left:auto">Chart starts at 40</span></div>
+      <div id="histList" style="margin-top:10px"></div>
+    </div>
+
+    <div class="secTitle">🏅 Titles</div>
+    <div class="panel" id="titlesArea" style="margin-bottom:6px"></div>
+
+    <div class="secTitle">🎁 Daily Rewards</div>
+    <div class="actionRow">
+      <button class="actBtn" onclick="openSpin()"><span class="ic">🎰</span><span>Daily Spin</span><small id="spinState">1 spin today</small></button>
+      <button class="actBtn" onclick="openInvite()"><span class="ic">🎁</span><span>Invite Friends</span><small>Play with friends</small></button>
+      <button class="actBtn" onclick="openRoom()"><span class="ic">👥</span><span>Custom 1v1</span><small>Match with a friend</small></button>
+    </div>
+
+    <div class="proBanner" id="proBanner">
+      <h3>🎉 Everything is FREE!</h3>
+      <div class="mut" style="color:#e8cf9a">No subscription • No paywall • Unlimited Live War, all Editions and Legends — everything free!</div>
+      <button class="btn" style="margin-top:12px" onclick="startGame('biggest')">👑 Play Biggest Auction →</button>
+    </div>
+
+    <div class="secTitle">🃏 My Cards <button class="right" onclick="showScreen('cards')">View All →</button></div>
+    <div class="panel" id="homeCards" style="margin-bottom:6px"></div>
+
+    <div class="secTitle">🔮 Upcoming Features</div>
+    <div class="panel"><div class="mut" style="margin-bottom:6px">Which feature do you want first? 1 vote per day.</div><div id="voteArea"></div></div>
+
+    <div class="panel">
+      <h3>❓ How to Play?</h3>
+      <div class="mut">All rules, scoring and tips for 5v5 and Mega 11v11 — in one place.</div>
+      <button class="btn btnGhost" style="margin-top:10px" onclick="openHow()">Read How to Play →</button>
+      <div class="kbdRow">
+        <button class="voteBtn" onclick="openReport()">🐞 Report a Problem</button>
+        <button class="voteBtn" onclick="openTerms()">📄 Terms & Privacy</button>
+        <button class="voteBtn" onclick="showScreen('cards')">🃏 My Cards</button>
+      </div>
+    </div>
+    <div class="mut" style="text-align:center;font-size:11px">Apna Auction • No money, cash prizes or betting • Everything FREE 🎉</div>
+  </section>
+
+  <!-- ============ PLAY / CHOOSE EDITION ============ -->
+  <section id="screen-play" class="screen">
+    <div class="greet" style="font-size:21px">Choose Edition</div>
+    <div class="greetSub">Select an edition, choose a mode, start the auction!</div>
+
+    <div class="secTitle" style="margin-top:4px">🎮 Mode</div>
+    <div class="seg" id="modeSeg">
+      <button class="on" data-mode="quick" onclick="setSelMode('quick')">5v5 Quick</button>
+      <button data-mode="mega" onclick="setSelMode('mega')">11v11 Mega</button>
+      <button data-mode="biggest" onclick="setSelMode('biggest')">👑 Biggest</button>
+      <button data-mode="live" onclick="setSelMode('live')">Live/Friend</button>
+      <button data-mode="samephone" onclick="setSelMode('samephone')">👥 2P Phone</button>
+    </div>
+
+    <div class="seg" id="spSizeSeg" style="display:none">
+      <button class="on" data-sp="quick" onclick="setSpSize('quick')">Quick 5v5</button>
+      <button data-sp="mega" onclick="setSpSize('mega')">Mega 11v11</button>
+      <button data-sp="biggest" onclick="setSpSize('biggest')">👑 Biggest 25</button>
+    </div>
+    <div class="secTitle">🤖 AI Level</div>
+    <div class="seg" id="aiSeg">
+      <button data-ai="relaxed" onclick="setAiLevel('relaxed')">😌 Relaxed</button>
+      <button class="on" data-ai="balanced" onclick="setAiLevel('balanced')">🔥 Balanced</button>
+      <button data-ai="pro" onclick="setAiLevel('pro')">👑 Champion AI</button>
+    </div>
+
+    <div class="secTitle">🏏 Select IPL Team / Edition</div>
+    <div class="edGrid" id="edGrid"></div>
+
+    <div class="panel">
+      <h3 id="sumTitle">Apna Auction 5v5</h3>
+      <div class="mut" id="sumDesc">₹50 Cr each • 5 players • 10 in auction</div>
+      <div class="sumRow">
+        <div><div class="n" id="sumPurse">₹50 Cr</div><div class="l">PURSE</div></div>
+        <div><div class="n" id="sumPlayers">5</div><div class="l">PLAYERS</div></div>
+        <div><div class="n" id="sumTimer">10s</div><div class="l">CLOCK</div></div>
+      </div>
+      <button class="btn" id="startBtn" onclick="startSelected()">Start Auction →</button>
+    </div>
+
+    <div class="panel">
+      <h3>📊 Scoring (out of 100)</h3>
+      <div class="mut">⭐ Players up to <b style="color:#fff">50</b> &nbsp;•&nbsp; 🏏 Team shape <b style="color:#fff">25</b> &nbsp;•&nbsp; 💰 Money left <b style="color:#fff">10</b> &nbsp;•&nbsp; 🧠 Auction skill <b style="color:#fff">15</b> &nbsp;•&nbsp; Empty slot <b style="color:#ffb0b6">−4</b></div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <span class="badge blue" id="gModeBadge">5v5 QUICK</span>
+      <span class="badge" id="gEdBadge">BASE</span>
+      <span class="badge red" id="gPhaseBadge" style="display:none">UNSOLD ROUND</span>
+      <button class="iconBtn" style="margin-left:auto" onclick="exitGame()" title="Exit">✕</button>
+    </div>
+    <div class="scoreTop">
+      <div class="sideBox"><div class="who"><span id="youWhoLbl">YOU • </span><span id="youNameLbl">YOU</span></div><div class="purse" id="youPurse">₹50 Cr</div><div class="slots" id="youSlots">0 / 5 players</div></div>
+      <div class="vsMid"><span id="timerNum">10</span><span class="vs">VS</span><span class="mut" style="font-size:10px;font-weight:800" id="roundLbl">PLAYER 1/10</span></div>
+      <div class="sideBox aiSide"><div class="who" id="aiNameLbl">AI</div><div class="purse" id="aiPurse">₹50 Cr</div><div class="slots" id="aiSlots">0 / 5 players</div></div>
+    </div>
+
+    <div class="playerCard" id="playerCard">
+      <div class="soldStamp" id="soldStamp" style="display:none">SOLD</div>
+      <div class="bigAvatar" id="pAvatar">?</div>
+      <div class="pName" id="pName">Player</div>
+      <div class="pMeta" id="pMeta">—</div>
+      <div class="ratingStars" id="pStars">★★★★★</div>
+      <div class="pBadges" id="pBadges"></div>
+      <div class="baseRow">
+        <div class="baseBox"><div class="l">BASE PRICE</div><div class="v" id="pBase">₹—</div></div>
+        <div class="baseBox"><div class="l">RATING</div><div class="v" id="pRating">—</div></div>
+      </div>
+    </div>
+
+    <div class="bidStatus" id="bidStatus"><div class="big">Bidding Open!</div><div class="small">Tap a price to bid — the clock keeps running</div></div>
+    <div class="timerBarWrap"><div id="timerBar"></div></div>
+    <div class="chatBubble" id="chatBubble"></div>
+    <div class="bidChips" id="bidChips"></div>
+    <div class="gameActions" id="gameActions">
+      <button class="btn btnRed" id="passBtn" onclick="userPass()">Pass 🙅</button>
+      <button class="btn btnGreen" id="leloBtn" onclick="userLeLo()" style="display:none">Let AI Take It →</button>
+    </div>
+    <div class="feed" id="feed"></div>
+
+    <div class="teams2">
+      <div class="teamBox you"><h4>YOUR TEAM <span id="youCount2" style="color:#fff"></span></h4><div id="youTeamList"></div></div>
+      <div class="teamBox ai"><h4 id="aiTeamTitle">AI TEAM</h4><div id="aiTeamList"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="screen">
+    <div class="panel resultHero" id="resultHero"></div>
+    <div class="panel"><div id="resultTable"></div></div>
+    <div class="secTitle">🏏 Your Team</div>
+    <div class="panel" id="resultYouTeam" style="padding-top:8px;padding-bottom:8px"></div>
+    <div class="secTitle" id="resultAiTitle">🤖 AI Team</div>
+    <div class="panel" id="resultAiTeam" style="padding-top:8px;padding-bottom:8px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">
+      <button class="btn btnGhost" onclick="showScreen('home')">⌂ Home</button>
+      <button class="btn" onclick="rematch()">↻ Play Again</button>
+    </div>
+    <button class="btn btnGhost" style="margin-top:10px" onclick="shareResult()">📤 Share Result</button>
+  </section>
+
+  <!-- ============ CARDS ============ -->
+  <section id="screen-cards" class="screen">
+    <div class="greet" style="font-size:21px">My Cards 🃏</div>
+    <div class="greetSub">Bought a player in any vs AI game? Their card is yours forever!</div>
+    <div class="stats3">
+      <div class="statBox"><div class="n" id="cardKinds">0</div><div class="l">UNIQUE CARDS</div></div>
+      <div class="statBox"><div class="n" id="cardTotal">0</div><div class="l">TOTAL BOUGHT</div></div>
+      <div class="statBox"><div class="n" id="cardMarquee">0</div><div class="l">MARQUEE</div></div>
+    </div>
+    <div id="cardsArea"></div>
+  </section>
+
+  <!-- ============ RANKS ============ -->
+  <section id="screen-ranks" class="screen">
+    <div class="greet" style="font-size:21px">🏆 Today's Leaderboard</div>
+    <div class="greetSub">Top 10 • Best score today • Board resets every midnight • Updated every 2 minutes (demo)</div>
+    <div class="panel" id="lbPanel" style="padding-top:8px;padding-bottom:8px"></div>
+    <button class="btn btnGhost" onclick="openHow()">📊 How does scoring work?</button>
+  </section>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav id="bottomNav">
+    <button data-nav="home" class="on" onclick="showScreen('home')"><span class="ic">⌂</span>Home</button>
+    <button data-nav="play" onclick="showScreen('play')"><span class="ic">▶</span>Play</button>
+    <button data-nav="cards" onclick="showScreen('cards')"><span class="ic">▦</span>My Cards</button>
+    <button data-nav="ranks" onclick="showScreen('ranks')"><span class="ic">♛</span>Ranks</button>
+  </nav>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modalOverlay" id="m-login">
+  <div class="modalBox">
+    <h2>Sign In 👋</h2>
+    <div class="mut">One-tap sign-in with Google, or keep your own username — scores, streak and cards will be saved.</div>
+    <button class="btn" id="googleBtn" onclick="fbGoogleSignIn()">G &nbsp;Sign In with Google</button>
+    <input class="inp" id="loginName" placeholder="e.g. Rahul_4821" maxlength="24">
+    <button class="btn btnGhost" onclick="doLogin()">Continue with Username →</button>
+    <button class="btn btnGhost" style="margin-top:10px" onclick="doLoginGuest()">🎮 Play as Guest</button>
+    <div class="mut" style="font-size:11px;margin-top:10px">By signing in you agree to Terms & Privacy. No OTP, no password needed.</div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-profile">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-profile')">✕</button>
+    <h2>Profile</h2>
+    <div class="mut">Change your username or delete all your data.</div>
+    <input class="inp" id="profileName" maxlength="24">
+    <button class="btn" onclick="saveProfile()">Save Username</button>
+    <div id="profileStats" style="margin-top:14px"></div>
+    <button class="btn btnRed" style="margin-top:16px" onclick="deleteData()">🗑 Delete My Account & Data</button>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-how">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-how')">✕</button>
+    <h2>How to Play 🏏</h2>
+    <h3>⚡ 5v5 Quick Auction</h3>
+    <ol class="howList">
+      <li>You and your opponent get <b>₹50 Cr</b> each. Both of you need <b>5 players</b>.</li>
+      <li><b>10 players</b> will come one by one. Tap a price to bid — every bid resets the <b>10 sec</b> clock.</li>
+      <li><b>Pass</b> = you do not want this player. If both pass, the player goes <b>Unsold</b> and returns at the end.</li>
+      <li>AI has bid? Press <b>Let AI Take It</b> — give the player to the AI and save your money. Keep ₹1 Cr safe for every empty slot.</li>
+      <li>Still no bid at the end? A <b>random draw</b> decides.</li>
+    </ol>
+    <h3>🏆 Mega 11v11 Auction</h3>
+    <ol class="howList">
+      <li><b>₹100 Cr</b> each, both need a full XI of <b>11 players</b>.</li>
+      <li><b>25 players</b> one by one. Clock is only <b>8 sec</b> — the AI bids very fast!</li>
+      <li>When the clock runs out, the highest bid wins.</li>
+      <li>No bids? The player goes Unsold → returns at the end to fill empty slots. Empty slot = <b>−4 points</b>.</li>
+    </ol>
+    <h3>👑 Biggest Auction — 25 Player Squad</h3>
+    <ol class="howList">
+      <li><b>₹250 Cr</b> each — both need a full squad of <b>25 players</b>, but <b>buying a minimum of 23 players is compulsory</b>! If you have fewer than 23 by the end, the remaining players will be <b>compulsorily allotted</b> at base price (or at whatever your purse can afford).</li>
+      <li><b>60 players</b> will come one by one, clock is <b>8 sec</b>.</li>
+      <li>Scoring: Marquee <b>4</b>, Star <b>3</b>, Regular <b>2</b>, Value Pick <b>1</b> (max 50) • Squad shape: 2 WK + 7 BAT + 5 AR + 8 BOWL = <b>25</b> • Every ₹10 Cr saved = 1 pt (max 10), ₹0 left = −5 • Every empty slot below 25 = <b>−4</b>.</li>
+      <li>Manage your purse smartly — save money for every slot in a 25-player squad!</li>
+    </ol>
+    <h3>📊 Scoring (out of 100)</h3>
+    <ol class="howList">
+      <li>⭐ <b>Players (max 50):</b> Marquee 6/10, Star 4, others 2, Value Pick 1</li>
+      <li>🏏 <b>Team Shape (25):</b> Keeper + 3 Batters + 2 All-rounders + 3 Bowlers (Mega) • Bonus if you have a Batter, Bowler and AR (5v5)</li>
+      <li>💰 <b>Money Left (max 10):</b> In Mega every ₹2 Cr = 1 pt, in 5v5 every ₹1 Cr = 1 pt • Purse ₹0 left = −5 points</li>
+      <li>🧠 <b>Auction Skill (max 15):</b> Buying a value player cheaply = more points</li>
+      <li>➖ Every empty place in your XI (Mega/Biggest): <b>−4</b></li>
+      <li>🏆 Only games you <b>win</b> go on the Leaderboard</li>
+    </ol>
+    <h3>👥 Same Phone 2P (Quick / Mega / Biggest)</h3>
+    <ol class="howList">
+      <li><b>Player 1</b> and <b>Player 2</b> will play turn by turn on one phone — pass the phone to the other player on your turn! 📱</li>
+      <li>Every turn gets a time limit (Quick 10 sec, Mega/Biggest 8 sec): Bid, Pass, or if the opponent is leading press <b>Let Them Take It</b>. Time runs out = auto Pass.</li>
+      <li>Player 1 bids first, then turns alternate. Both pass = player Unsold (returns at the end).</li>
+    </ol>
+    <h3>⚔️ Live Bidding War</h3>
+    <div class="mut">5v5 against a real opponent — <b>Unlimited matches, all FREE!</b> Want to play with a friend? Create a <b>Custom Room 1v1</b>, send the code on WhatsApp — just like a Free Fire custom! (A real 1v1 match needs Firebase config — see the guide. Custom Room supports Quick 5v5 and Mega 11v11 formats!) Beat the AI and make your name on the <b>Mega XI / Leaderboard</b>!</div>
+    <h3>🎙 Hindi Commentary</h3>
+    <div class="mut">🔊 Keep your sound ON — the auctioneer will announce every <b style="color:#fff">SOLD</b> player in Hindi (बिक गया! … करोड़ में गया!). You will hear it only if a Hindi voice is available on your phone/browser, otherwise it stays silent — the game itself is not affected.</div>
+    <button class="btn" style="margin-top:14px" onclick="closeModal('m-how');showScreen('play')">Play Now →</button>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-spin">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-spin')">✕</button>
+    <h2>🎰 Daily Spin</h2>
+    <div class="mut">1 spin per day. Your star will be the first player in every 5v5 game today — you can bid for them!</div>
+    <div class="spinStage"><div class="mut" id="spinLabel">READY?</div><div id="spinName" style="font-size:24px;font-weight:900;margin-top:6px">🎰</div><div id="spinMeta" class="mut" style="margin-top:4px"></div></div>
+    <button class="btn" id="spinBtn" onclick="doSpin()">SPIN NOW</button>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-invite">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-invite')">✕</button>
+    <h2>🎁 Invite Friends</h2>
+    <div class="mut">Send your link and invite friends! Play a 1v1 auction with a friend in a <b>Private Room</b> — everything is completely FREE, no subscription.</div>
+    <input class="inp" id="inviteLink" readonly>
+    <button class="btn" onclick="copyInvite()">🔗 Copy Link</button>
+    <div class="mut" style="margin-top:12px">Referral progress: <b id="inviteProg" style="color:#fff">0 / 5 games</b> (demo)</div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-room">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-room')">✕</button>
+    <h2>⚔️ Custom Room 1v1</h2>
+    <div class="mut">Just like a Free Fire custom — only you and your friend, no random opponent!</div>
+    <ol class="howList">
+      <li><b>Create a room</b> → you get a code</li>
+      <li>Send the code to your friend on <b>WhatsApp</b></li>
+      <li>Your friend enters the code in <b>Join Room</b> → match auto-starts ⚔️</li>
+    </ol>
+    <div id="roomModeNote" class="mut" style="margin-top:10px"></div>
+    <input class="inp" id="roomFriend" placeholder="Friend's name (optional)" maxlength="20">
+    <div class="mut" style="margin:2px 0 8px;font-weight:800;color:#fff">Choose format:</div>
+    <div class="seg" id="roomFormatSeg" style="margin-bottom:12px">
+      <button class="on" data-fmt="quick" onclick="setRoomFormat('quick')">Quick 5v5</button>
+      <button data-fmt="mega" onclick="setRoomFormat('mega')">Mega 11v11</button>
+    </div>
+    <button class="btn" id="roomBtn" onclick="createRoom()">Create Room</button>
+    <div class="mut" style="margin-top:14px;text-align:center">— or join your friend's room —</div>
+    <input class="inp" id="roomJoinCode" placeholder="6-digit room code" maxlength="6" style="text-transform:uppercase;text-align:center;letter-spacing:3px;font-weight:900">
+    <button class="btn btnGhost" onclick="joinRoom()">Join Room →</button>
+    <div id="roomWait" style="display:none">
+      <div class="roomCode" id="roomCode">------</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <button class="btn btnGhost" onclick="copyRoomCode()">📋 Code Copy</button>
+        <button class="btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;box-shadow:none" onclick="shareRoomWA()">💬 Send on WhatsApp</button>
+      </div>
+      <div class="spinner"></div>
+      <div class="mut" style="text-align:center" id="roomWaitTxt">Waiting for your friend… Room stays open for 15 minutes.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-livewait">
+  <div class="modalBox" style="text-align:center">
+    <h2>⚔️ Live Bidding War</h2>
+    <div class="mut" id="liveWaitTxt">Finding an opponent…</div>
+    <div class="spinner"></div>
+    <div style="font-size:22px;font-weight:900"><span id="lwYou">YOU</span> <span style="color:var(--mut);font-style:italic">vs</span> <span id="lwOpp" class="gold">?</span></div>
+    <div class="mut" style="margin-top:8px">A live 5v5 auction vs a real player. Edition will be random. ₹50 Cr each. Highest score wins.</div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-report">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-report')">✕</button>
+    <h2>🐞 Report a Problem</h2>
+    <div class="mut">What happened? App version, phone type and your last game will be sent along so we can find the problem. (In this demo it is saved only on this device.)</div>
+    <textarea class="inp" id="reportText" rows="4" placeholder="Describe the problem…" style="resize:vertical"></textarea>
+    <button class="btn" onclick="submitReport()">Send Report</button>
+  </div>
+</div>
+
+<div class="modalOverlay" id="m-terms">
+  <div class="modalBox">
+    <button class="xBtn" onclick="closeModal('m-terms')">✕</button>
+    <h2>Terms & Privacy Policy</h2>
+    <div class="mut" style="font-size:12px">Last updated: December 2026</div>
+    <h3>In short</h3>
+    <div class="mut">This is a <b style="color:#fff">free fan game</b>. No money, no entry fee, no cash prizes. This is not betting or fantasy. You can delete your account and all your data anytime from your Profile.</div>
+    <h3>What we collect</h3>
+    <div class="mut">Username, games, teams, prices and scores (to run the game and the leaderboard). Location, contacts, photos, camera, mic or payment details — <b style="color:#fff">never</b>. No ads.</div>
+    <h3>Where data lives</h3>
+    <div class="mut">In this demo build, data stays only on this device (browser storage). The real version runs on Firebase (Google) — login, database and website.</div>
+    <h3>Contact</h3>
+    <div class="mut">If you have a question or complaint, write from <b style="color:#fff">“Report a Problem”</b> inside the app. We reply within 7 days.</div>
+    <button class="btn btnGhost" style="margin-top:14px" onclick="closeModal('m-terms')">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem('ba_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ba_'+k,JSON.stringify(v))}catch(e){}}};
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function fmt(n){return '₹'+n+' Cr'}
+function initials(name){return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+const TEAM_COLORS={MI:'#2b6cb0',RCB:'#d92632',CSK:'#e8a812',KKR:'#6b21a8',SRH:'#e85d17',GT:'#b8860b',DC:'#2563eb',PBKS:'#b91c1c',RR:'#db2777',LSG:'#0d9488',IND:'#2563eb',AUS:'#ca8a04',WI:'#7c2d12',SA:'#15803d',SL:'#1d4ed8',PAK:'#15803d',NZ:'#475569'};
+function teamColor(t){return TEAM_COLORS[t]||'#4f46e5'}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return Math.abs(h)}
+function rng(seed){let x=seed||1;return function(){x=(x*1664525+1013904223)|0;return ((x>>>0)%100000)/100000}}
+
+/* ================= FIREBASE (REAL MODE) =================
+   REAL MODE turns ON only when you set enabled:true below and add
+   your Firebase project config. See LIVE_GUIDE.md for the guide.
+   While the config is empty/placeholder, the game runs in demo (local) mode. */
+const FIREBASE_CONFIG={enabled:false,apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"0000000000",appId:"1:0000000000:web:xxxxx"};
+const FB={enabled:false,user:null,db:null,auth:null,roomCode:'',roomRole:'',roomUnsub:null,intentUnsub:null,processedIntents:{},guestTimerInt:null,guestUid:''};
+function fbInit(){
+  if(!FIREBASE_CONFIG.enabled||typeof firebase==='undefined')return;
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    FB.auth=firebase.auth(); FB.db=firebase.firestore(); FB.enabled=true;
+    FB.auth.onAuthStateChanged(u=>{
+      FB.user=u;
+      if(u){try{if(!localStorage.getItem('ba_user')&&(u.displayName||'').trim()){username=u.displayName.trim().split(' ')[0];persist();}}catch(e){}}
+      refreshTop(); renderHome();
+    });
+    console.log('Apna Auction: Firebase REAL mode ON');
+  }catch(e){console.warn('Firebase init fail, demo mode chalega:',e);FB.enabled=false;}
+}
+function fbLoadSDK(){
+  if(typeof firebase!=='undefined'){fbInit();return}
+  const libs=['firebase-app-compat','firebase-auth-compat','firebase-firestore-compat'];
+  let done=0;
+  libs.forEach(lib=>{
+    const sc=document.createElement('script');
+    sc.src='https://www.gstatic.com/firebasejs/10.12.5/'+lib+'.js';
+    sc.onload=()=>{done++;if(done===libs.length)fbInit()};
+    sc.onerror=()=>{done++;if(done===libs.length)fbInit()};
+    document.head.appendChild(sc);
+  });
+}
+/* ================= PLAYER DATA ================= */
+/* [name, role, team, basePrice, rating, tier(Marquee/Star/Regular/Value), editions] */
+const RAW=[
+["Rohit Sharma","BAT","MI",9,92,"M","MU,LG,DS"],["Jasprit Bumrah","BOWL","MI",9,96,"M","MU,LG,DS"],["Hardik Pandya","AR","MI",8,88,"M","MU,LG,DS"],["Suryakumar Yadav","BAT","MI",8,90,"M","MU,LG,DS"],
+["Tilak Varma","BAT","MI",5,84,"R","MU,DS"],["Ishan Kishan","WK","SRH",5,82,"R","MU,DS"],["Trent Boult","BOWL","MI",6,84,"S","MU,OV"],["Will Jacks","AR","MI",6,82,"R","MU,OV"],["Mitchell Santner","BOWL","MI",4,80,"R","MU,OV"],["Deepak Chahar","BOWL","MI",4,79,"R","MU,DS"],["Naman Dhir","BAT","MI",3,78,"R","MU,DS"],
+["Virat Kohli","BAT","RCB",10,95,"M","BL,LG,DS"],["Phil Salt","WK","RCB",6,85,"S","BL,OV"],["Rajat Patidar","BAT","RCB",5,82,"R","BL,DS"],["Tim David","BAT","RCB",6,83,"R","BL,OV"],["Krunal Pandya","AR","RCB",5,81,"R","BL,DS"],["Josh Hazlewood","BOWL","RCB",7,86,"S","BL,OV"],["Bhuvneshwar Kumar","BOWL","RCB",4,82,"R","BL,DS"],["Yash Dayal","BOWL","RCB",4,79,"R","BL,DS"],["Liam Livingstone","AR","RCB",6,82,"R","BL,OV"],["Devdutt Padikkal","BAT","RCB",3,78,"R","BL,DS"],
+["MS Dhoni","WK","CSK",7,90,"M","CH,LG,DS"],["Ruturaj Gaikwad","BAT","CSK",7,85,"S","CH,DS"],["Rachin Ravindra","AR","CSK",6,83,"S","CH,OV"],["Ravindra Jadeja","AR","CSK",8,88,"M","CH,LG,DS"],["Shivam Dube","AR","CSK",6,83,"R","CH,DS"],["Matheesha Pathirana","BOWL","CSK",6,84,"S","CH,OV"],["Noor Ahmad","BOWL","CSK",5,82,"R","CH,OV"],["Khaleel Ahmed","BOWL","CSK",4,80,"R","CH,DS"],["Devon Conway","WK","CSK",5,81,"R","CH,OV"],["Sam Curran","AR","CSK",5,80,"R","CH,OV"],["Shaik Rasheed","BAT","CSK",2,76,"R","CH,DS"],["Ayush Mhatre","BAT","CSK",3,83,"V","CH,DS"],
+["Andre Russell","AR","KKR",8,89,"M","KK,OV,LG"],["Sunil Narine","AR","KKR",8,88,"M","KK,OV,LG"],["Rinku Singh","BAT","KKR",5,83,"S","KK,DS"],["Venkatesh Iyer","AR","KKR",6,82,"S","KK,DS"],["Varun Chakravarthy","BOWL","KKR",6,85,"S","KK,DS"],["Harshit Rana","BOWL","KKR",5,81,"R","KK,DS"],["Ajinkya Rahane","BAT","KKR",4,80,"R","KK,DS"],["Quinton de Kock","WK","KKR",6,83,"S","KK,OV"],["Angkrish Raghuvanshi","BAT","KKR",3,79,"R","KK,DS"],["Ramandeep Singh","AR","KKR",3,78,"R","KK,DS"],["Vaibhav Arora","BOWL","KKR",3,78,"R","KK,DS"],
+["Travis Head","BAT","SRH",8,88,"M","OV"],["Pat Cummins","BOWL","SRH",8,87,"S","OV"],["Heinrich Klaasen","WK","SRH",8,89,"S","OV"],["Abhishek Sharma","BAT","SRH",6,86,"S","DS"],["Nitish Kumar Reddy","AR","SRH",5,82,"R","DS"],["Zeeshan Ansari","BOWL","SRH",2,76,"R","DS"],
+["Shubman Gill","BAT","GT",8,89,"M","DS"],["Jos Buttler","WK","GT",8,88,"S","OV"],["Rashid Khan","BOWL","GT",8,90,"S","OV,LG"],["Sai Sudharsan","BAT","GT",6,84,"S","DS"],["Prasidh Krishna","BOWL","GT",5,82,"R","DS"],["Washington Sundar","AR","GT",5,81,"R","DS"],["Shahrukh Khan","BAT","GT",4,80,"R","DS"],["Kagiso Rabada","BOWL","GT",7,85,"S","OV"],
+["KL Rahul","WK","DC",7,86,"S","DS"],["Axar Patel","AR","DC",6,83,"S","DS"],["Kuldeep Yadav","BOWL","DC",6,84,"S","DS"],["Mitchell Starc","BOWL","DC",8,88,"S","OV"],["Faf du Plessis","BAT","DC",6,84,"S","OV"],["Tristan Stubbs","BAT","DC",6,84,"S","OV"],["Jake Fraser-McGurk","BAT","DC",4,80,"R","OV"],["Ashutosh Sharma","BAT","DC",4,80,"R","DS"],["Mukesh Kumar","BOWL","DC",4,79,"R","DS"],["Vipraj Nigam","AR","DC",2,81,"V","DS"],
+["Yashasvi Jaiswal","BAT","RR",7,87,"S","DS"],["Sanju Samson","WK","RR",7,85,"S","DS"],["Riyan Parag","AR","RR",5,82,"R","DS"],["Jofra Archer","BOWL","RR",7,85,"S","OV"],["Shimron Hetmyer","BAT","RR",5,80,"R","OV"],["Wanindu Hasaranga","BOWL","RR",5,79,"R","OV"],["Sandeep Sharma","BOWL","RR",3,79,"R","DS"],["Yudhvir Singh","BOWL","RR",2,75,"R","DS"],["Dhruv Jurel","WK","RR",4,80,"R","DS"],["Vaibhav Suryavanshi","BAT","RR",3,84,"V","DS"],
+["Shreyas Iyer","BAT","PBKS",7,85,"S","DS"],["Yuzvendra Chahal","BOWL","PBKS",6,84,"S","DS"],["Arshdeep Singh","BOWL","PBKS",7,85,"S","DS"],["Glenn Maxwell","AR","PBKS",6,83,"S","OV"],["Marcus Stoinis","AR","PBKS",6,81,"R","OV"],["Marco Jansen","BOWL","PBKS",5,80,"R","OV"],["Priyansh Arya","BAT","PBKS",3,78,"R","DS"],["Nehal Wadhera","BAT","PBKS",4,79,"R","DS"],["Harshal Patel","BOWL","PBKS",5,81,"R","DS"],
+["Rishabh Pant","WK","LSG",8,88,"M","DS"],["Nicholas Pooran","BAT","LSG",7,86,"S","OV"],["Mitchell Marsh","AR","LSG",7,84,"S","OV"],["Aiden Markram","BAT","LSG",6,83,"R","OV"],["Ayush Badoni","BAT","LSG",5,81,"R","DS"],["Ravi Bishnoi","BOWL","LSG",5,81,"R","DS"],["Mayank Yadav","BOWL","LSG",4,80,"R","DS"],["Avesh Khan","BOWL","LSG",4,79,"R","DS"],
+["Sachin Tendulkar","BAT","MI",9,97,"S","MU,LG,DS,X"],["Lasith Malinga","BOWL","MI",8,91,"S","MU,OV,LG,X"],["Harbhajan Singh","BOWL","MI",6,87,"S","MU,LG,DS,X"],["Kieron Pollard","AR","MI",7,89,"S","MU,OV,LG,X"],
+["AB de Villiers","WK","RCB",8,93,"S","BL,OV,LG,X"],["Chris Gayle","BAT","RCB",8,92,"S","BL,OV,LG,X"],
+["Suresh Raina","BAT","CSK",7,89,"S","CH,LG,DS,X"],["Dwayne Bravo","AR","CSK",7,88,"S","CH,OV,LG,X"],["Shane Watson","AR","CSK",7,87,"S","CH,OV,LG,X"],["Michael Hussey","BAT","CSK",6,85,"S","CH,OV,LG,X"],
+["Brendon McCullum","WK","KKR",7,87,"S","KK,OV,LG,X"],
+];
+const LEGENDS_EXTRA=[
+["Virender Sehwag","BAT","IND",7,91,"S","LG,DS,X"],["Rahul Dravid","BAT","IND",7,92,"S","LG,DS,X"],["Yuvraj Singh","AR","IND",7,90,"S","LG,DS,X"],["Anil Kumble","BOWL","IND",7,93,"S","LG,DS,X"],["Zaheer Khan","BOWL","IND",6,88,"S","LG,DS,X"],["Gautam Gambhir","BAT","IND",6,86,"S","LG,DS,X"],
+["David Warner","BAT","AUS",7,90,"S","OV,LG,X"],["Shane Warne","BOWL","AUS",8,94,"S","OV,LG,X"],["Ricky Ponting","BAT","AUS",7,91,"S","OV,LG,X"],["Adam Gilchrist","WK","AUS",8,92,"S","OV,LG,X"],["Jacques Kallis","AR","SA",8,93,"S","OV,LG,X"],["Muttiah Muralitharan","BOWL","SL",8,95,"S","OV,LG,X"],["Brian Lara","BAT","WI",8,94,"S","OV,LG,X"],["Wasim Akram","BOWL","PAK",8,94,"S","OV,LG,X"]
+];
+const PLAYERS=RAW.concat(LEGENDS_EXTRA).map(r=>({name:r[0],role:r[1],team:r[2],base:r[3],rating:r[4],tier:r[5],ed:r[6]||""}));
+/* Base price rule: rating 80+ wale players ka base ₹2 Cr;
+   kam rating (<80) wale players ka base ₹1 Cr. */
+PLAYERS.forEach(p=>{p.base=(p.rating&&p.rating<80)?1:2});
+/* User-provided IPL team squads (25 per team): naam match ho to rating/role/team update, warna naya player add */
+const USER_TEAMS=[
+["MS Dhoni","WK","CSK",98,"CH"],
+["Suresh Raina","BAT","CSK",90,"CH"],
+["Dwayne Bravo","AR","CSK",90,"CH"],
+["Ravindra Jadeja","AR","CSK",91,"CH"],
+["Matheesha Pathirana","BOWL","CSK",92,"CH"],
+["Shivam Dube","AR","CSK",88,"CH"],
+["Noor Ahmad","BOWL","CSK",77,"CH"],
+["Khaleel Ahmed","BOWL","CSK",79,"CH"],
+["Sanju Samson","WK","CSK",89,"CH"],
+["Ruturaj Gaikwad","BAT","CSK",86,"CH"],
+["Ayush Mhatre","BAT","CSK",80,"CH"],
+["Sarfaraz Khan","BAT","CSK",77,"CH"],
+["Faf du Plessis","BAT","CSK",88,"CH"],
+["Shane Watson","AR","CSK",88,"CH"],
+["Nitish Rana","BAT","CSK",82,"CH"],
+["Dewald Brevis","BAT","CSK",84,"CH"],
+["Urvil Patel","WK","CSK",75,"CH"],
+["Kartik Sharma","WK","CSK",74,"CH"],
+["Prashant Veer","AR","CSK",73,"CH"],
+["Jack Edwards","BOWL","CSK",78,"CH"],
+["Liam Livingstone","BAT","CSK",84,"CH"],
+["Ramakrishna Ghosh","BOWL","CSK",72,"CH"],
+["Devon Conway","WK","CSK",86,"CH"],
+["Daryl Mitchell","BAT","CSK",84,"CH"],
+["Robin Uthappa","BAT","CSK",85,"CH"],
+["Rohit Sharma","BAT","MI",97,"MU"],
+["Jasprit Bumrah","BOWL","MI",99,"MU"],
+["Arshdeep Singh","BOWL","MI",96,"MU"],
+["Naman Dhir","AR","MI",80,"MU"],
+["Mitchell Santner","BOWL","MI",85,"MU"],
+["Sherfane Rutherford","BAT","MI",82,"MU"],
+["Ashwani Kumar","BOWL","MI",78,"MU"],
+["Kieron Pollard","AR","MI",96,"MU"],
+["Lasith Malinga","BOWL","MI",97,"MU"],
+["Will Jacks","AR","MI",86,"MU"],
+["Raghu Sharma","BOWL","MI",76,"MU"],
+["Suryakumar Yadav","BAT","MI",93,"MU"],
+["Tilak Varma","BAT","MI",90,"MU"],
+["Quinton de Kock","WK","MI",88,"MU"],
+["Ryan Rickelton","WK","MI",83,"MU"],
+["Corbin Bosch","BOWL","MI",79,"MU"],
+["Shardul Thakur","BOWL","MI",82,"MU"],
+["Matheesha Pathirana","BOWL","CSK",92,"MU"],
+["Sachin Tendulkar","BAT","MI",97,"MU"],
+["Harbhajan Singh","BOWL","MI",89,"MU"],
+["Ricky Ponting","BAT","MI",91,"MU"],
+["Piyush Chawla","BOWL","MI",84,"MU"],
+["Ambati Rayudu","BAT","MI",85,"MU"],
+["Robin Uthappa","BAT","CSK",85,"MU"],
+["Hardik Pandya","AR","MI",90,"MU"],
+["Rajat Patidar","BAT","RCB",84,"BL"],
+["Virat Kohli","BAT","RCB",95,"BL"],
+["Jitesh Sharma","WK","RCB",82,"BL"],
+["Bhuvneshwar Kumar","BOWL","RCB",83,"BL"],
+["Krunal Pandya","AR","RCB",82,"BL"],
+["Josh Hazlewood","BOWL","RCB",87,"BL"],
+["Phil Salt","WK","RCB",86,"BL"],
+["Tim David","BAT","RCB",85,"BL"],
+["Romario Shepherd","AR","RCB",82,"BL"],
+["Devdutt Padikkal","BAT","RCB",80,"BL"],
+["Nuwan Thushara","BOWL","RCB",79,"BL"],
+["Venkatesh Iyer","AR","RCB",83,"BL"],
+["Jacob Duffy","BOWL","RCB",78,"BL"],
+["Jordan Cox","WK","RCB",80,"BL"],
+["Rasikh Salam","BOWL","RCB",77,"BL"],
+["Suyash Sharma","BOWL","RCB",79,"BL"],
+["Vicky Ostwal","BOWL","RCB",74,"BL"],
+["Abhinandan Singh","BOWL","RCB",74,"BL"],
+["Kanishk Chouhan","AR","RCB",73,"BL"],
+["Yash Dayal","BOWL","RCB",80,"BL"],
+["Tom Curran","BOWL","RCB",79,"BL"],
+["Shahrukh Khan","BAT","RCB",82,"BL"],
+["Manvanth Kumar","BAT","RCB",73,"BL"],
+["Pratyush Kumar","BAT","RCB",72,"BL"],
+["Badal Rawat","BOWL","RCB",72,"BL"],
+["Angkrish Raghuvanshi","BAT","KKR",80,"KK"],
+["Anukul Roy","AR","KKR",79,"KK"],
+["Cameron Green","AR","KKR",88,"KK"],
+["Finn Allen","WK","KKR",80,"KK"],
+["Harshit Rana","BOWL","KKR",82,"KK"],
+["Kartik Tyagi","BOWL","KKR",78,"KK"],
+["Manish Pandey","BAT","KKR",81,"KK"],
+["Prashant Solanki","BOWL","KKR",75,"KK"],
+["Ramandeep Singh","AR","KKR",80,"KK"],
+["Rinku Singh","BAT","KKR",85,"KK"],
+["Rovman Powell","BAT","KKR",82,"KK"],
+["Sarthak Ranjan","BAT","KKR",74,"KK"],
+["Saurabh Dubey","BOWL","KKR",73,"KK"],
+["Sunil Narine","AR","KKR",89,"KK"],
+["Tim Seifert","WK","KKR",80,"KK"],
+["Vaibhav Arora","BOWL","KKR",79,"KK"],
+["Varun Chakaravarthy","BOWL","KKR",86,"KK"],
+["Ben Stokes","AR","KKR",88,"KK"],
+["Dan Lawrence","BAT","KKR",79,"KK"],
+["Nehal Wadhera","BAT","KKR",81,"KK"],
+["Rahul Tripathi","BAT","KKR",81,"KK"],
+["Shamar Joseph","BOWL","KKR",81,"KK"],
+["Onkar Tarmale","BOWL","KKR",74,"KK"],
+["Sairaj Patil","BOWL","KKR",73,"KK"],
+["Yudhvir Singh","BOWL","KKR",76,"KK"],
+["Riyan Parag","AR","RR",84,"RR"],
+["Aman Rao","BAT","RR",72,"RR"],
+["Brijesh Sharma","BOWL","RR",72,"RR"],
+["Dasun Shanaka","AR","RR",80,"RR"],
+["Dhruv Jurel","WK","RR",82,"RR"],
+["Donovan Ferreira","BAT","RR",81,"RR"],
+["Jofra Archer","BOWL","RR",86,"RR"],
+["Lhuan-dre Pretorius","WK","RR",79,"RR"],
+["Manimaran Siddharth","BOWL","RR",75,"RR"],
+["Mohammed Shami","BOWL","RR",87,"RR"],
+["Nandre Burger","BOWL","RR",79,"RR"],
+["Ravi Bishnoi","BOWL","RR",82,"RR"],
+["Ravindra Jadeja","AR","CSK",91,"RR"],
+["Sandeep Sharma","BOWL","RR",80,"RR"],
+["Shubham Dubey","BAT","RR",78,"RR"],
+["Sushant Mishra","BOWL","RR",74,"RR"],
+["Vaibhav Suryavanshi","BAT","RR",84,"RR"],
+["Yash Raj Punja","BOWL","RR",73,"RR"],
+["Yashasvi Jaiswal","BAT","RR",88,"RR"],
+["Nahid Rana","BOWL","RR",77,"RR"],
+["James Coles","AR","RR",72,"RR"],
+["Vikalp Tiwari","BOWL","RR",71,"RR"],
+["JJ Basson","BAT","RR",72,"RR"],
+["Kodimela Himateja","BAT","RR",71,"RR"],
+["Pukhraj Mann","BOWL","RR",73,"RR"],
+["Pat Cummins","BOWL","SRH",88,"SR"],
+["Abhishek Sharma","BAT","SRH",87,"SR"],
+["Ishan Kishan","WK","SRH",84,"SR"],
+["Heinrich Klaasen","WK","SRH",90,"SR"],
+["Nitish Kumar Reddy","AR","SRH",84,"SR"],
+["Brydon Carse","BOWL","SRH",79,"SR"],
+["Salil Arora","WK","SRH",74,"SR"],
+["Aniket Verma","BAT","SRH",79,"SR"],
+["Harsh Dubey","AR","SRH",78,"SR"],
+["R Smaran","BAT","SRH",74,"SR"],
+["Praful Hinge","BOWL","SRH",72,"SR"],
+["Sakib Hussain","BOWL","SRH",73,"SR"],
+["Shivang Kumar","BOWL","SRH",73,"SR"],
+["Krains Fuletra","BOWL","SRH",71,"SR"],
+["Eshan Malinga","BOWL","SRH",77,"SR"],
+["T Natarajan","BOWL","SRH",81,"SR"],
+["Nathan Ellis","BOWL","SRH",79,"SR"],
+["Khaleel Ahmed","BOWL","CSK",79,"SR"],
+["B Yeswanth","BOWL","SRH",71,"SR"],
+["Shai Hope","WK","SRH",82,"SR"],
+["Ravi Singh","WK","SRH",74,"SR"],
+["Abishek Porel","WK","SRH",81,"SR"],
+["Shimron Hetmyer","BAT","SRH",83,"SR"],
+["Rachin Ravindra","AR","SRH",85,"SR"],
+["Abhilash Shetty","BOWL","SRH",72,"SR"],
+["KL Rahul","WK","DC",87,"DC"],
+["Axar Patel","AR","DC",86,"DC"],
+["Ashutosh Sharma","BAT","DC",81,"DC"],
+["Auqib Nabi","BOWL","DC",74,"DC"],
+["David Miller","BAT","DC",84,"DC"],
+["Kyle Jamieson","BOWL","DC",79,"DC"],
+["Lungi Ngidi","BOWL","DC",82,"DC"],
+["Madhav Tiwari","AR","DC",72,"DC"],
+["Mukesh Kumar","BOWL","DC",81,"DC"],
+["Prithvi Shaw","BAT","DC",82,"DC"],
+["Rishabh Pant","WK","DC",90,"DC"],
+["Sameer Rizvi","BAT","DC",81,"DC"],
+["Tripurana Vijay","BAT","DC",72,"DC"],
+["Tristan Stubbs","BAT","DC",85,"DC"],
+["Vipraj Nigam","AR","DC",81,"DC"],
+["Zeeshan Ansari","BOWL","DC",78,"DC"],
+["Sonny Baker","BOWL","DC",84,"DC"],
+["Paul Walter","AR","DC",76,"DC"],
+["Mahli Beardman","BOWL","DC",76,"DC"],
+["Jaydev Unadkat","BOWL","DC",80,"DC"],
+["Sukhdeep Bajwa","WK","DC",72,"DC"],
+["Aryaman Singh Dhaliwal","AR","DC",72,"DC"],
+["Ashwin Hebbar","BAT","DC",74,"DC"],
+["Sahil Parakh","BAT","DC",74,"DC"],
+["Vivek Shelar","BOWL","DC",71,"DC"],
+["Shreyas Iyer","BAT","PBKS",87,"PB"],
+["Azmatullah Omarzai","AR","PBKS",82,"PB"],
+["Marcus Stoinis","AR","PBKS",82,"PB"],
+["Vishnu Vinod","WK","PBKS",76,"PB"],
+["Ben Dwarshuis","BOWL","PBKS",78,"PB"],
+["Musheer Khan","AR","PBKS",77,"PB"],
+["Vyshak Vijaykumar","BOWL","PBKS",80,"PB"],
+["Cooper Connolly","AR","PBKS",76,"PB"],
+["Prabhsimran Singh","WK","PBKS",82,"PB"],
+["Xavier Bartlett","BOWL","PBKS",79,"PB"],
+["Hardik Pandya","AR","MI",90,"PB"],
+["Priyansh Arya","BAT","PBKS",80,"PB"],
+["Yash Thakur","BOWL","PBKS",77,"PB"],
+["Harnoor Pannu","BAT","PBKS",74,"PB"],
+["Shashank Singh","BAT","PBKS",81,"PB"],
+["Yuzvendra Chahal","BOWL","PBKS",85,"PB"],
+["Harpreet Brar","BOWL","PBKS",80,"PB"],
+["Gurnoor Brar","BOWL","PBKS",74,"PB"],
+["Trent Boult","BOWL","PBKS",85,"PB"],
+["Akash Deep","BOWL","PBKS",80,"PB"],
+["Richard Gleeson","BOWL","PBKS",78,"PB"],
+["Nikhil Chaudhary","AR","PBKS",74,"PB"],
+["Tejasvi Dahiya","WK","PBKS",72,"PB"],
+["Kartik Chadha","BAT","PBKS",71,"PB"],
+["Aman Khan","AR","PBKS",76,"PB"],
+["Shubman Gill","BAT","GT",90,"GT"],
+["Anuj Rawat","WK","GT",78,"GT"],
+["Kagiso Rabada","BOWL","GT",86,"GT"],
+["Rahul Tewatia","AR","GT",81,"GT"],
+["Ashok Sharma","BOWL","GT",74,"GT"],
+["Kumar Kushagra","WK","GT",75,"GT"],
+["Rashid Khan","BOWL","GT",91,"GT"],
+["Glenn Phillips","AR","GT",84,"GT"],
+["Manav Suthar","BOWL","GT",77,"GT"],
+["Sai Sudharsan","BAT","GT",85,"GT"],
+["Suryansh Shedge","AR","GT",78,"GT"],
+["Mohammed Siraj","BOWL","GT",84,"GT"],
+["Harshal Patel","BOWL","GT",83,"GT"],
+["Arshad Khan","AR","GT",77,"GT"],
+["Tom Banton","BAT","GT",76,"GT"],
+["Jason Holder","BOWL","GT",81,"GT"],
+["Nishant Sindhu","AR","GT",74,"GT"],
+["Washington Sundar","AR","GT",82,"GT"],
+["Jayant Yadav","AR","GT",78,"GT"],
+["Prasidh Krishna","BOWL","GT",83,"GT"],
+["Jos Buttler","WK","GT",88,"GT"],
+["Sai Kishore","BOWL","GT",80,"GT"],
+["Anrich Nortje","BOWL","GT",82,"GT"],
+["Yash Rathod","BAT","GT",72,"GT"],
+["Md Kounain Qureshi","AR","GT",71,"GT"],
+["Nicholas Pooran","BAT","LSG",87,"LS"],
+["Abdul Samad","BAT","LSG",79,"LS"],
+["Digvesh Rathi","BOWL","LSG",78,"LS"],
+["Aiden Markram","BAT","LSG",84,"LS"],
+["Josh Inglis","WK","LSG",82,"LS"],
+["Prince Yadav","BOWL","LSG",75,"LS"],
+["Akash Singh","BOWL","LSG",75,"LS"],
+["Kuldeep Yadav","BOWL","LSG",86,"LS"],
+["Sam Curran","AR","LSG",85,"LS"],
+["Akshat Raghuwanshi","BAT","LSG",72,"LS"],
+["Mayank Yadav","BOWL","LSG",82,"LS"],
+["Shahbaz Ahmed","AR","LSG",79,"LS"],
+["Arjun Tendulkar","AR","LSG",73,"LS"],
+["Arshin Kulkarni","AR","LSG",74,"LS"],
+["Mohsin Khan","BOWL","LSG",79,"LS"],
+["Ayush Badoni","BAT","LSG",82,"LS"],
+["Mukul Choudhary","WK","LSG",73,"LS"],
+["Siddharth Joon","BAT","LSG",82,"LS"],
+["Uday Saharan","BAT","LSG",74,"LS"],
+["Deepak Chahar","BOWL","LSG",80,"LS"],
+["Spencer Johnson","BOWL","LSG",78,"LS"],
+["Dushmantha Chameera","BOWL","LSG",78,"LS"],
+["Emanjot Singh Chahal","BOWL","LSG",71,"LS"],
+["Raj Limbani","BOWL","LSG",75,"LS"],
+["Rohan Rana","AR","LSG",72,"LS"]
+];
+USER_TEAMS.forEach(u=>{
+  const tier=u[3]>=92?'M':u[3]>=86?'S':u[3]>=78?'R':'V';
+  const ex=PLAYERS.find(x=>x.name.toLowerCase()===u[0].toLowerCase());
+  if(ex){ex.role=u[1];ex.team=u[2];ex.rating=u[3];ex.tier=tier;if(!ex.ed.includes(u[4]))ex.ed=(ex.ed?ex.ed+',':'')+u[4];ex.base=u[3]<80?1:2}
+  else PLAYERS.push({name:u[0],role:u[1],team:u[2],rating:u[3],tier:tier,ed:u[4],base:u[3]<80?1:2});
+});
+
+function effRating(p){return (p&&p.rating&&p.rating>=50)?p.rating:65}
+const ROLE_FULL={WK:"Wicket-Keeper",BAT:"Batter",AR:"All-Rounder",BOWL:"Bowler"};
+const TIER_FULL={M:"Marquee ⭐",S:"Star",R:"Regular",V:"Value Pick 💎"};
+const EDITIONS=[
+{id:'base',name:'Base',desc:'Free for everyone • Mixed IPL pool',icon:'B'},
+{id:'marquee',name:'Marquee Only',desc:'Only big names and high ratings',icon:'M'},
+{id:'desi',name:'Desi',desc:'Indian core + young stars',icon:'D'},
+{id:'mumbai',name:'Mumbai',desc:'MI edition • Rohit, Bumrah, Hardik',icon:'MU',code:'MU'},
+{id:'bangalore',name:'Bangalore',desc:'RCB edition • Kohli, Salt, Hazlewood',icon:'BL',code:'BL'},
+{id:'chennai',name:'Chennai',desc:'CSK edition • Dhoni, Jadeja, Ruturaj',icon:'CH',code:'CH'},
+{id:'kolkata',name:'Kolkata',desc:'KKR edition • Russell, Narine, Rinku',icon:'KK',code:'KK'},
+{id:'rajasthan',name:'Rajasthan',desc:'RR edition • Jadeja, Jaiswal, Parag',icon:'RR',code:'RR'},
+{id:'hyderabad',name:'Hyderabad',desc:'SRH edition • Head, Klaasen, Cummins',icon:'SR',code:'SR'},
+{id:'delhi',name:'Delhi',desc:'DC edition • Rahul, Axar, Starc',icon:'DC',code:'DC'},
+{id:'punjab',name:'Punjab',desc:'PBKS edition • Shreyas, Arshdeep, Chahal',icon:'PB',code:'PB'},
+{id:'gujarat',name:'Gujarat',desc:'GT edition • Gill, Rashid, Buttler',icon:'GT',code:'GT'},
+{id:'lucknow',name:'Lucknow',desc:'LSG edition • Pant, Pooran, Shami',icon:'LS',code:'LS'},
+{id:'legends',name:'Legends',desc:'Sachin, Dhoni, Warne, Lara…',icon:'L',code:'LG'},
+{id:'overseas',name:'Overseas Legends',desc:'Gayle, AB, Warner, Malinga…',icon:'OV',code:'OV'},
+{id:'megamix',name:'Mega Mix',desc:'Current + Legends — together in one pool',icon:'MX'}
+];
+function getPool(id){
+  if(id==='base')return PLAYERS.filter(p=>!p.ed.includes('X'));
+  if(id==='megamix')return PLAYERS.slice();
+  if(id==='marquee')return PLAYERS.filter(p=>p.tier==='M');
+  if(id==='desi')return PLAYERS.filter(p=>p.ed.includes('DS'));
+  const ed=EDITIONS.find(e=>e.id===id); if(!ed||!ed.code)return PLAYERS.slice();
+  return PLAYERS.filter(p=>p.ed.includes(ed.code));
+}
+
+/* ================= STATE ================= */
+let username=LS.get('user','');
+let stats=LS.get('stats',{games:0,wins:0,best:0,streak:0,lastDate:''});
+let history=LS.get('history',[]);
+let cards=LS.get('cards',{});
+let spinInfo=LS.get('spin',{date:'',star:''});
+let votes=LS.get('votes',{date:'',choice:''});
+let soundOn=LS.get('sound',true);
+let selMode='quick', selEdition='base', aiLevel='balanced';
+let G=null; /* game state */
+function persist(){LS.set('user',username);LS.set('stats',stats);LS.set('history',history);LS.set('cards',cards);LS.set('spin',spinInfo);LS.set('votes',votes);LS.set('sound',soundOn)}
+function displayStreak(){const t=todayStr();if(stats.lastDate===t||stats.lastDate===yesterdayStr())return stats.streak||0;return 0}
+
+/* ================= SOUND ================= */
+let audioCtx=null;
+function beep(freq,dur,type){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.value=0.12;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(dur||0.12));o.stop(audioCtx.currentTime+(dur||0.12))}catch(e){}}
+function speak(text){
+  if(!soundOn||!('speechSynthesis' in window))return;
+  try{
+    try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='hi-IN'; u.rate=1.02; u.pitch=0.95; u.volume=1;
+    try{const vs=speechSynthesis.getVoices()||[];const hv=vs.find(v=>/^hi/i.test(v.lang))||vs.find(v=>/hindi/i.test(v.name));if(hv)u.voice=hv;}catch(e){}
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleSound(){soundOn=!soundOn;persist();$('soundBtn').textContent=soundOn?'🔊':'🔇';toast(soundOn?'Sound ON 🔊':'Sound OFF 🔇');if(soundOn)beep(660,0.1)}
+
+/* ================= NAV / MODALS ================= */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=$('screen-'+name); if(el)el.classList.add('active');
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));
+  window.scrollTo(0,0);
+  if(name==='home')renderHome(); if(name==='cards')renderCards(); if(name==='ranks')renderRanks(); if(name==='play')renderEditions();
+}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('.modalOverlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')})});
+
+/* ================= AUTH (local demo) ================= */
+function doLogin(){
+  const n=($('loginName').value||'').trim();
+  if(n.length<2){toast('Username is too short 😊');return}
+  username=n;persist();closeModal('m-login');refreshTop();renderHome();toast('Welcome, '+username+'! 🎉');
+}
+function doLoginGuest(){
+  username='Player_'+Math.floor(1000+Math.random()*9000);persist();closeModal('m-login');refreshTop();renderHome();toast('Guest mode ON 🎮 Your name: '+username);
+}
+function fbGoogleSignIn(){
+  if(!FB.enabled){toast('For real Google Login, first add Firebase config from LIVE_GUIDE. For now play with a username or as guest 🎮');return}
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    FB.auth.signInWithPopup(provider).then(res=>{
+      const dn=((res.user.displayName||'Player').trim().split(' ')[0])||'Player';
+      username=dn;persist();refreshTop();renderHome();closeModal('m-login');
+      toast('✅ Google sign-in successful: '+username);
+    }).catch(err=>{console.warn(err);toast('Google sign-in failed — allow popups or play with a username.')});
+  }catch(e){toast('Google sign-in failed')}
+}
+function openProfile(){
+  $('profileName').value=username||'';
+  $('profileStats').innerHTML='<div class="histRow"><span>🔥 Streak</span><b style="margin-left:auto">'+displayStreak()+' days</b></div><div class="histRow"><span>🏏 Games</span><b style="margin-left:auto">'+stats.games+'</b></div><div class="histRow"><span>🏆 Best score</span><b style="margin-left:auto">'+(stats.best||'–')+'</b></div><div class="histRow"><span>⭐ Plan</span><b style="margin-left:auto">FREE Forever 🎉</b></div>';
+  openModal('m-profile');
+}
+function saveProfile(){const n=($('profileName').value||'').trim();if(n.length<2){toast('Enter a valid username');return}username=n;persist();refreshTop();closeModal('m-profile');renderHome();toast('Username updated ✅')}
+function deleteData(){if(!confirm('Sure? All your data (score, cards, streak) will be deleted.'))return;['user','stats','history','cards','proUntil','live','spin','votes'].forEach(k=>localStorage.removeItem('ba_'+k));location.reload()}
+function refreshTop(){
+  $('topAvatar').textContent=username?initials(username):'?';
+  $('topName').textContent=username||'Guest';
+  $('greetName').textContent=username||'Guest';
+  $('topPro').innerHTML='<span class="badge pro" style="font-size:9px;padding:2px 7px">100% FREE</span>';
+}
+
+/* ================= HOME ================= */
+const TITLES=[
+{name:'🌱 Debutant',test:()=>stats.games>=1},
+{name:'🔥 Rising Bidder',test:()=>stats.wins>=1},
+{name:'🧠 Auction Pro',test:()=>stats.wins>=5},
+{name:'👑 Auction King',test:()=>stats.wins>=10},
+{name:'💎 Mega Mind',test:()=>stats.best>=85},
+{name:'🏆 Legend Buyer',test:()=>stats.best>=90}
+];
+const FEATURE_VOTES=[
+{id:'replay',label:'🎥 Match Highlights / Replay',base:112},
+{id:'coop',label:'👥 2-Player Co-op Room',base:96},
+{id:'season',label:'📅 Career Mode — Poora Season',base:87},
+{id:'ipl26',label:'🏆 IPL Mega Draft Mode',base:84}
+];
+function renderHome(){
+  refreshTop();
+  $('stStreak').textContent=displayStreak();
+  $('stBest').textContent=stats.best||'–';
+  $('stGames').textContent=stats.games;
+  $('spinState').textContent=(spinInfo.date===todayStr()&&spinInfo.star)?'Star: '+spinInfo.star.split(' ')[0]:'1 spin today';
+  /* Sab free hai - koi subscription nahi */
+  /* chart */
+  const last=history.slice(-10);
+  if(!last.length){
+    $('chartArea').innerHTML='<div style="text-align:center;padding:18px 0 8px"><div class="mut">You have not played a game yet 😢<br><b style="color:#fff">Play your first auction</b> and build your graph here!</div></div>';
+    $('histList').innerHTML='';
+  }else{
+    const maxV=100;
+    let h='<div class="chartWrap">';
+    last.forEach((g,i)=>{
+      const yh=Math.max(3,(g.you/maxV)*84), ah=Math.max(3,(g.ai/maxV)*84);
+      h+='<div class="chartCol"><div class="chartBars"><div class="barYou" style="height:'+yh+'px" title="You '+g.you+'"></div><div class="barAi" style="height:'+ah+'px" title="AI '+g.ai+'"></div></div><div class="cap">#'+(history.length-last.length+i+1)+'</div></div>';
+    });
+    h+='</div>'; $('chartArea').innerHTML=h;
+    $('histList').innerHTML=last.slice().reverse().map(g=>{
+      const won=g.you>g.ai;
+      return '<div class="histRow"><span class="winLose '+(won?'w':'l')+'">'+(won?'WIN':'LOSE')+'</span><span>'+g.modeLabel+' • '+g.editionName+'</span><span style="margin-left:auto;font-weight:900"><span class="gold">'+g.you+'</span> <span class="mut">vs</span> <span style="color:#ffb0b6">'+g.ai+'</span></span></div>';
+    }).join('');
+  }
+  /* titles */
+  $('titlesArea').innerHTML=TITLES.map(t=>'<span class="titleChip'+(t.test()?' owned':'')+'">'+t.name+'</span>').join('');
+  /* home cards preview */
+  const myCards=Object.entries(cards).sort((a,b)=>b[1].count-a[1].count).slice(0,3);
+  $('homeCards').innerHTML=myCards.length?myCards.map(([nm,c])=>{
+    const p=PLAYERS.find(x=>x.name===nm); if(!p)return'';
+    return '<div class="teamListP"><span class="av" style="background:'+teamColor(p.team)+'">'+initials(p.name)+'</span><span><b>'+p.name+'</b><br><span class="mut" style="font-size:11px">'+ROLE_FULL[p.role]+' • '+TIER_FULL[p.tier]+'</span></span><span class="pr">×'+c.count+'</span></div>';
+  }).join(''):'<div class="mut">No cards yet. Win a game, buy a player — the card is yours! 🃏</div>';
+  /* votes */
+  const votedToday=votes.date===todayStr()?votes.choice:'';
+  const total=FEATURE_VOTES.reduce((s,f)=>s+f.base,0)+(votedToday?1:0);
+  $('voteArea').innerHTML=FEATURE_VOTES.map(f=>{
+    const c=f.base+(votedToday===f.id?1:0); const pct=Math.round(c/total*100);
+    return '<div class="voteRow"><div style="flex:1"><div style="font-size:13.5px;font-weight:700">'+f.label+'</div><div class="voteBar"><i style="width:'+pct+'%"></i></div><div class="mut" style="font-size:11px">'+c+' votes • '+pct+'%</div></div><button class="voteBtn'+(votedToday===f.id?' voted':'')+'" onclick="voteFeature(\''+f.id+'\')">'+(votedToday===f.id?'✓ Voted':'Vote')+'</button></div>';
+  }).join('');
+}
+function voteFeature(id){
+  if(votes.date===todayStr()){toast('Today\'s vote is done ✅ Vote again tomorrow!');return}
+  votes={date:todayStr(),choice:id};persist();renderHome();toast('Vote counted! 🗳 Thank you');
+}
+
+/* ================= PLAY SCREEN ================= */
+let spSize='quick';
+function setSelMode(m){selMode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));const seg=$('spSizeSeg');if(seg)seg.style.display=(m==='samephone')?'':'none';renderPlaySummary()}
+function setSpSize(z){spSize=z;document.querySelectorAll('#spSizeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.sp===z));renderPlaySummary()}
+function setAiLevel(l){aiLevel=l;document.querySelectorAll('#aiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ai===l))}
+function renderEditions(){
+  $('edGrid').innerHTML=EDITIONS.map(e=>{
+    const cnt=getPool(e.id).length;
+    return '<button class="edCard'+(selEdition===e.id?' sel':'')+'" onclick="selectEdition(\''+e.id+'\')">'+''+'<span class="ic">'+e.icon+'</span><div class="nm">'+e.name+'</div><div class="ds">'+e.desc+'<br><span class="gold">'+cnt+' players</span></div></button>';
+  }).join('');
+  renderPlaySummary();
+}
+function selectEdition(id){
+  const e=EDITIONS.find(x=>x.id===id);
+  selEdition=id;renderEditions();beep(700,0.08);
+}
+function modeInfo(mode){
+  if(mode==='samephone')return{title:'👥 Same Phone 2P (5v5)',desc:'One phone • 2 players take turns • ₹50 Cr each • Buy 5 players • 10 in auction • 10 sec per turn',purse:50,players:5,timer:10,target:5,pool:10};
+  if(mode==='biggest')return{title:'👑 Biggest Auction — 25 Squad (Min 23)',desc:'₹250 Cr each • 25-player squad (minimum 23 compulsory) • 60 players in auction • 8 sec clock',purse:250,players:25,timer:8,target:25,pool:60};
+  if(mode==='mega')return{title:'🏆 Mega Auction 11v11',desc:'₹100 Cr each • Full XI (11 players) • 25 players in auction • 8 sec clock',purse:100,players:11,timer:8,target:11,pool:25};
+  if(mode==='live')return{title:'⚔️ Live Bidding War 5v5',desc:'Real opponent • ₹50 Cr each • 5 players • 10 in auction • Edition random',purse:50,players:5,timer:10,target:5,pool:10};
+  return{title:'⚡ Apna Auction 5v5',desc:'₹50 Cr each • Buy 5 players • 10 players in auction • 10 sec clock',purse:50,players:5,timer:10,target:5,pool:10};
+}
+function renderPlaySummary(){
+  const effMode=selMode==='samephone'?spSize:selMode;
+  const i=modeInfo(effMode);
+  $('sumTitle').textContent=selMode==='samephone'?('👥 Same Phone 2P — '+(effMode==='mega'?'Mega 11v11':effMode==='biggest'?'Biggest 25':'Quick 5v5')):i.title;
+  $('sumDesc').textContent=i.desc+(selMode==='samephone'?' • Turn by turn on one phone':'')+' • Edition: '+EDITIONS.find(e=>e.id===selEdition).name;
+  $('sumPurse').textContent='₹'+i.purse+' Cr'; $('sumPlayers').textContent=i.players; $('sumTimer').textContent=i.timer+'s';
+  $('startBtn').textContent=selMode==='samephone'?'👥 Start 2P Match →':selMode==='live'?'⚔️ Find Opponent →':'Start Auction →';
+}
+function startSelected(){
+  beep(800,0.1);
+  if(selMode==='live'){startLive();return}
+  if(selMode==='samephone'){startSamePhone(spSize);return}
+  startGame(selMode);
+}
+
+/* ================= GAME ENGINE ================= */
+function shapePointsFor(team,mode){
+  const cnt=r=>team.filter(x=>x.role===r).length;
+  if(mode==='biggest')return Math.round(Math.min(cnt('WK'),2)/2*4+Math.min(cnt('BAT'),7)/7*7+Math.min(cnt('AR'),5)/5*6+Math.min(cnt('BOWL'),8)/8*8);
+  if(mode==='mega')return Math.round((cnt('WK')>=1?5:0)+Math.min(cnt('BAT'),3)/3*8+Math.min(cnt('AR'),2)/2*6+Math.min(cnt('BOWL'),3)/3*6);
+  const b=(cnt('BAT')+cnt('WK'))>=1?8:0,bo=cnt('BOWL')>=1?8:0,ar=cnt('AR')>=1?8:0; /* WK = Batter group (reference) */
+  return b+bo+ar+((b&&bo&&ar)?1:0);
+}
+function remainingCount(){return G.queue.length+(G.phase==='main'?G.unsold.length:0)} /* sirf kitne players bache hain (count) — kaun aayega ye blind hai, kisi ko nahi pata */
+function tierPts(p,mode){
+  if(mode==='biggest')return p.tier==='M'?4:p.tier==='S'?3:p.tier==='V'?1:2;
+  if(mode==='mega')return p.tier==='M'?6:p.tier==='S'?4:p.tier==='V'?1:2; /* reference mega players: 6/4/2/1 */
+  return p.tier==='M'?10:p.tier==='S'?4:p.tier==='V'?1:2;
+}
+function brainPrice(q,ppp,youCan){
+  let pr=Math.round(tierPts(q,G.mode)*ppp);
+  return Math.max(q.base,Math.min(youCan>0?youCan+1:99,pr));
+}
+function pursePtsFor(left){
+  if(left<=0)return -5;
+  const d=G.mode==='mega'?2:G.mode==='biggest'?10:1;
+  return Math.min(10,Math.floor(left/d));
+}
+function brainBest(pool,have,money,slots,L,youCan){
+  if(slots<=0)return pursePtsFor(money)*L.purseW;
+  if(pool.length<slots)return -Infinity;
+  const pts=pool.map(q=>tierPts(q,G.mode)),cost=pool.map(q=>brainPrice(q,L.ppp,youCan));
+  let best=-Infinity;const pick=[];
+  function walk(from){
+    if(pick.length===slots){
+      let spend=0,points=0;
+      for(let k=0;k<pick.length;k++){spend+=cost[pick[k]];points+=pts[pick[k]];}
+      if(spend>money)return;
+      const team=have.concat(pick.map(i=>pool[i]));
+      const total=points+shapePointsFor(team,G.mode)*L.shapeW+pursePtsFor(money-spend)*L.purseW;
+      if(total>best)best=total;
+      return;
+    }
+    for(let i=from;i<=pool.length-(slots-pick.length);i++){pick.push(i);walk(i+1);pick.pop();}
+  }
+  walk(0);return best;
+}
+function brainLimit(){
+  /* Reference-style brain (5v5): is player ko lene vs chhodne par best possible team compare karke limit plan hoti hai */
+  const L={relaxed:{ppp:0.8,aggr:0.7,noise:0.8,letGo:0.45,shapeW:0.6,purseW:1},balanced:{ppp:0.4,aggr:0.6,noise:0.45,letGo:0.05,shapeW:1,purseW:0.5},pro:{ppp:0.8,aggr:1.0,noise:0,letGo:0,shapeW:0.6,purseW:0.5}}[aiLevel]||{ppp:0.4,aggr:0.6,noise:0.45,letGo:0.05,shapeW:1,purseW:0.5}; /* reference AI levels exact */
+  const p=G.current,team=G.teamAI;
+  const slotsLeft=G.target-team.length;
+  const cap=maxAffordable(G.purseAI,team.length);
+  if(slotsLeft<=0||cap<p.base)return 0;
+  const rem=[p,...G.queue,...(G.phase==='main'?G.unsold:[])];
+  if(rem.length<=slotsLeft)return cap;
+  if(Math.random()<L.letGo)return 0;
+  const youCan=G.teamYou.length<G.target?maxAffordable(G.purseYou,G.teamYou.length):0;
+  const later=rem.slice(1);
+  const noiseF=Math.exp(L.noise*((Math.random()+Math.random()+Math.random())/1.5-1));
+  let gain=tierPts(p,G.mode)*noiseF;
+  if(aiLevel==='pro'){
+    const userMissing=!G.teamYou.some(x=>x.role===p.role);
+    if(userMissing&&G.teamYou.length<G.target&&!later.some(q=>q.role===p.role))gain+=8;
+  }
+  const without=brainBest(later,team,G.purseAI,slotsLeft,L,youCan);
+  function valueAt(price){return gain+brainBest(later,team.concat([p]),G.purseAI-price,slotsLeft-1,L,youCan);}
+  if(valueAt(p.base)<without)return 0;
+  let low=p.base,high=cap;
+  while(high-low>1){const mid=Math.floor((low+high)/2);if(valueAt(mid)>=without)low=mid;else high=mid;}
+  let want=valueAt(high)>=without?high:low;
+  want=Math.floor(want*L.aggr);
+  if(youCan>0)want=Math.min(want,Math.max(p.base,youCan+1));
+  return Math.max(0,Math.min(want,cap));
+}
+function heuristicLimit(){
+  /* Mega/Biggest (bade pools): money-per-slot × player-value ratio, role need aur pickiness ke saath */
+  const p=G.current,team=G.teamAI;
+  const slotsLeft=G.target-team.length;
+  const cap=maxAffordable(G.purseAI,team.length);
+  if(slotsLeft<=0||cap<p.base)return 0;
+  const rem=[p,...G.queue,...(G.phase==='main'?G.unsold:[])];
+  if(rem.length<=slotsLeft)return cap;
+  const valOf=q=>tierPts(q,G.mode)*(0.85+effRating(q)/100*0.3);
+  const avgVal=rem.reduce((a,q)=>a+valOf(q),0)/rem.length;
+  const moneyPerSlot=G.purseAI/Math.max(1,slotsLeft);
+  let want=moneyPerSlot*Math.pow(valOf(p)/Math.max(0.1,avgVal),1.3);
+  want*=(aiLevel==='relaxed'?0.75:aiLevel==='pro'?1.15:1)*(0.9+Math.random()*0.25);
+  const cnt=r=>team.filter(x=>x.role===r).length;
+  const des=G.mode==='biggest'?{WK:2,BAT:7,AR:5,BOWL:8}:{WK:1,BAT:3,AR:2,BOWL:3};
+  const roleMissing=cnt(p.role)<des[p.role]&&slotsLeft<=des[p.role]+3;
+  if(cnt(p.role)>=des[p.role]+1)want*=0.75;
+  else if(roleMissing)want*=1.3;
+  if(G.mode==='mega'&&p.role==='WK'&&cnt('WK')===0)want*=1.35;
+  const better=rem.filter(q=>tierPts(q,G.mode)>tierPts(p,G.mode)).length/rem.length;
+  const pickiness=Math.min(1,(slotsLeft/Math.max(1,rem.length))*1.1);
+  if(better>pickiness&&!roleMissing&&Math.random()>0.12)want=Math.min(want,p.base-1);
+  const behind=slotsLeft-(G.target-G.teamYou.length);
+  if(behind>0)want*=1+0.2*behind; /* reference mega personality */
+  return Math.max(0,Math.min(Math.round(want),cap));
+}
+function computeAiLimit(){return (G.mode==='mega'||G.mode==='biggest')?heuristicLimit():brainLimit();}
+function pickAiStyle(){
+  const ST=[{open:[.5,1.0],reply:[.3,.8],late:[2.5,4],wait:.05,jump:.4},{open:[.9,1.8],reply:[.5,1.3],late:[1.5,3],wait:.2,jump:.2},{open:[1.5,2.6],reply:[.9,1.9],late:[1.2,2.5],wait:.45,jump:.15},{open:[2.2,3.4],reply:[1.5,2.6],late:[.7,1.5],wait:.8,jump:.1}];
+  const W=aiLevel==='relaxed'?[35,40,20,5]:aiLevel==='pro'?[20,30,25,25]:[25,35,25,15];
+  let r=Math.random()*100;
+  for(let i=0;i<4;i++){r-=W[i];if(r<0)return ST[i];}
+  return ST[1];
+}
+function valueOf(p,team){
+  /* Smart AI valuation (₹ Cr me) — tier points, rating, role-shape need,
+     purse-per-slot budget aur slots-bharne ki urgency sab ek saath. */
+  const cnt=r=>team.filter(x=>x.role===r).length;
+  const rating=effRating(p), mode=G.mode;
+  let anchor;
+  if(mode==='biggest')anchor={M:6,S:3.8,R:1.9,V:1}[p.tier]||1.9;
+  else if(mode==='mega')anchor={M:8.5,S:5,R:2.4,V:1.1}[p.tier]||2.4;
+  else anchor={M:10,S:6,R:2.6,V:1.2}[p.tier]||2.6;
+  const rf=Math.max(0.8,Math.min(1.2,rating/88));
+  const des=G.target>=25?{WK:2,BAT:7,AR:5,BOWL:8}:mode==='mega'?{WK:1,BAT:3,AR:2,BOWL:3}:{WK:1,BAT:2,AR:1,BOWL:1};
+  const c=cnt(p.role);
+  let roleMult;
+  if(c>=des[p.role])roleMult=0.78;
+  else if(c===des[p.role]-1)roleMult=1.22;
+  else roleMult=1.08;
+  if(mode==='mega'&&p.role==='WK'&&c===0)roleMult=1.35;
+  if(mode!=='mega'&&mode!=='biggest'&&p.role!=='WK'&&c===0)roleMult=Math.max(roleMult,1.2);
+  const slotsLeft=Math.max(1,G.target-team.length);
+  const avgMode=mode==='mega'?100/11:mode==='biggest'?10:10;
+  const budgetMult=Math.max(0.55,Math.min(1.25,(G.purseAI/slotsLeft)/avgMode));
+  const remaining=G.queue.length+(G.phase==='main'?G.unsold.length:0)+1;
+  const fillPressure=slotsLeft/Math.max(1,remaining);
+  let urg=1;
+  if(fillPressure>=0.75)urg=1.35;else if(fillPressure>=0.55)urg=1.18;
+  if(G.phase==='unsold')urg=Math.max(urg,1.25);
+  let v=anchor*rf*roleMult*budgetMult*urg*(G.aiMult||1);
+  /* exact shape-points gain is player se milega */
+  const shapeGain=shapePointsFor(team.concat([{role:p.role}]),mode)-shapePointsFor(team,mode);
+  v+=shapeGain*(mode==='biggest'?0.05:mode==='mega'?0.12:0.12);
+  /* BLIND RULE: AI aage wale players ki identity kabhi nahi dekhta.
+     Sirf current player + dono teams ki haalat + purse + bache hue slots ki COUNT. */
+  /* sane ceilings: ek player ki value mode ke hisaab se isse upar nahi jayegi */
+  const _ceil=mode==='biggest'?{M:8,S:5.5,R:3,V:1.8}:mode==='mega'?{M:11,S:7,R:3.5,V:2}:{M:13,S:8,R:3.5,V:2};
+  v=Math.min(v,_ceil[p.tier]||v);
+  /* opponent model: user zyada jump-bid karta hai to mid players pe chase kam;
+     user mehnge stars kharidta raha hai to Champion ke alawa AI use overpay karne dega */
+  const uj=G._userJumps||0;
+  if(uj>=4){const avgJump=(G._userJumpSum||0)/uj;if(avgJump>=2.2&&(p.tier==='R'||p.tier==='V')&&c>=des[p.role])v*=0.85}
+  if((G._userStarWins||0)>=2&&aiLevel!=='pro'&&p.tier==='M')v*=0.92;
+  return Math.max(p.base,v);
+}
+function maxAffordable(purse,teamLen){
+  const slotsLeft=G.target-teamLen;
+  return purse-Math.max(0,slotsLeft-1)*1;
+}
+function feed(msg,cls){
+  const f=$('feed'); if(!f)return;
+  const div=document.createElement('div'); div.innerHTML=msg; if(cls)div.className=cls;
+  if(G)G._lastFeed=msg;
+  f.prepend(div); while(f.children.length>4)f.removeChild(f.lastChild);
+}
+function opponentSay(text){
+  if(!G||!G.isLive)return;
+  const b=$('chatBubble'); b.innerHTML='<b>'+G.opponentName+':</b> '+text; b.style.display='block';
+  clearTimeout(b._h); b._h=setTimeout(()=>{b.style.display='none'},3500);
+}
+const LIVE_QUOTES_BID=["This one is mine! 🔥","Wait, I will bid higher!","Total value pick, not letting go 😎","My team shape needs this one!","One more bid… this is the last 😅"];
+const LIVE_QUOTES_PASS=["I pass 😅","Here, you take him","My purse says enough 😭","Focusing on the next player"];
+
+function startGame(mode,opts){
+  opts=opts||{};
+  const info=modeInfo(mode);
+  const editionId=opts.edition||selEdition;
+  let pool=getPool(editionId);
+  let queue=shuffle(pool).slice(0,info.pool);
+  let supplemented=0;
+  if(queue.length<info.pool){
+    const rest=shuffle(PLAYERS.filter(p=>!queue.includes(p)));
+    while(queue.length<info.pool&&rest.length){queue.push(rest.shift());supplemented++}
+  }
+  /* Quick combination rule: auction pool me 2-3 All-Rounders compulsory (team ke paas compulsory nahi — sirf combination me) */
+  if(mode==='quick'||mode==='live'){
+    const _targetAR=3;
+    let _arQ=queue.filter(x=>x.role==='AR').length;
+    if(_arQ<_targetAR){
+      const _spareAR=shuffle(pool.filter(x=>x.role==='AR'&&!queue.includes(x)));
+      for(let i=queue.length-1;i>=0&&_arQ<_targetAR&&_spareAR.length;i--){
+        if(queue[i].role!=='AR'){queue[i]=_spareAR.shift();_arQ++}
+      }
+    }else if(_arQ>_targetAR){
+      const _spareNon=shuffle(pool.filter(x=>x.role!=='AR'&&!queue.includes(x)));
+      for(let i=queue.length-1;i>=0&&_arQ>_targetAR&&_spareNon.length;i--){
+        if(queue[i].role==='AR'){queue[i]=_spareNon.shift();_arQ--}
+      }
+    }
+  }
+  /* daily spin star in 5v5 */
+  let spinStarUsed=null;
+  if((mode==='quick'||mode==='live')&&spinInfo.date===todayStr()&&spinInfo.star){
+    const sp=PLAYERS.find(p=>p.name===spinInfo.star);
+    if(sp){queue=queue.filter(p=>p!==sp);queue.unshift(sp);queue=queue.slice(0,info.pool);spinStarUsed=sp}
+  }
+  const levelMult=aiLevel==='relaxed'?0.85:aiLevel==='pro'?1.13:1.0;
+  G={
+    mode:mode,editionId:editionId,editionName:EDITIONS.find(e=>e.id===editionId).name,
+    isLive:mode==='live'||!!opts.remote,private:!!opts.private,remoteHost:!!(opts.remote&&opts.remote.role==='host'),remoteGuest:false,roomCode:opts.remote?opts.remote.code:'',samePhone:!!opts.samePhone,
+    opponentName:opts.opponent||(mode==='live'?randomOpponent():'AI Coach'),
+    target:info.target,purseYou:info.purse,purseAI:info.purse,
+    queue:queue,unsold:[],leftover:[],phase:'main',seen:0,totalQ:queue.length,
+    teamYou:[],teamAI:[],current:null,currentBid:0,highBidder:null,
+    youPassed:false,aiPassed:false,timeLeft:info.timer,timerMax:info.timer,
+    timerInt:null,aiTimeout:null,endTimeout:null,between:true,roundId:0,
+    aiMult:levelMult*(0.9+Math.random()*0.25),_userJumps:0,_userJumpSum:0,_userPassAfterBid:0,_userStarWins:0,_userPaidByTier:{},followMode:mode,followEdition:editionId,followOpponent:opts.opponent||''
+  };
+  showScreen('game');document.body.classList.add('in-game');
+  $('gModeBadge').textContent=G.samePhone?('👥 SAME PHONE 2P • '+(mode==='mega'?'MEGA 11v11':mode==='biggest'?'BIGGEST 25':'QUICK 5v5')):mode==='biggest'?'👑 BIGGEST 25 SQUAD':mode==='mega'?'MEGA 11v11':mode==='live'?'LIVE WAR 5v5':'5v5 QUICK';
+  $('gEdBadge').textContent=G.editionName.toUpperCase();
+  $('gPhaseBadge').style.display='none';
+  $('youWhoLbl').textContent=G.samePhone?'':'YOU • ';
+  $('youNameLbl').textContent=G.samePhone?'PLAYER 1':(username||'YOU').toUpperCase();
+  $('aiNameLbl').textContent=G.opponentName.toUpperCase();
+  $('aiTeamTitle').textContent=G.samePhone?'PLAYER 2 TEAM':(mode==='live'||G.remoteHost?'THEIR TEAM':'AI TEAM');
+  $('feed').innerHTML=''; $('chatBubble').style.display='none';
+  feed('🏏 <b>Auction started!</b> '+G.editionName+' edition • '+fmt(info.purse)+' each • The first player is coming…');
+  if(supplemented>0)feed('🎴 Edition pool was small — '+supplemented+' wildcard entries were added.');
+  if(spinStarUsed)feed('🎰 Your <b>Daily Spin Star</b> is the first player: <b>'+spinStarUsed.name+'</b>!','f-you');
+  if(mode==='biggest')feed('⚠️ <b>Rule:</b> Both teams must buy a <b>minimum of 23 players</b>! If short at the end, compulsory signings will be given at base price.','f-good');
+  if(G.samePhone)feed('👥 <b>Same Phone 2P:</b> Player 1 bids first. Pass the phone to the other player every turn — Bid, Pass or Let Them Take It!','f-good');
+  if(mode==='live')opponentSay('All the best bro! 🤝 Let\'s see who is the better bidder');
+  updatePurses();renderTeams();
+  if(G.remoteHost)fbListenIntents();
+  G.endTimeout=setTimeout(()=>nextPlayer(),900);
+  beep(600,0.12);
+}
+function randomOpponent(){
+  const names=['Aarav_4821','KabirKing','Vihaan07','ArjunX','ReyanshOP','AnanyaPlayz','Rohan_99','DiyaStar','AdvaitPro','Ishita_17'];
+  return names[Math.floor(Math.random()*names.length)];
+}
+const LIVE_EDITIONS=['base','marquee','mumbai','bangalore','chennai','kolkata','rajasthan','hyderabad','delhi','punjab','gujarat','lucknow','legends'];
+function startLive(){
+  if(FB.enabled){toast('⚔️ For a real match, create a Private Room — send the code to your friend!');openRoom();return}
+  const opp=randomOpponent();
+  $('lwYou').textContent=(username||'YOU'); $('lwOpp').textContent=opp;
+  $('liveWaitTxt').textContent='Finding an opponent…';
+  openModal('m-livewait');
+  beep(520,0.12);
+  setTimeout(()=>{
+    closeModal('m-livewait');
+    const ed=LIVE_EDITIONS[Math.floor(Math.random()*LIVE_EDITIONS.length)];
+    startGame('live',{opponent:opp,edition:ed});
+  },1800);
+}
+function exitGame(){
+  if(G&&(G.remoteHost||G.remoteGuest))fbAbandonRoom();
+  if(G){clearInterval(G.timerInt);clearTimeout(G.aiTimeout);clearTimeout(G.endTimeout)}
+  G=null;document.body.classList.remove('in-game');showScreen('home');toast('You left the game — no score was recorded');
+}
+function stopTimers(){if(!G)return;clearInterval(G.timerInt);G.timerInt=null;clearTimeout(G.aiTimeout);clearTimeout(G.endTimeout)}
+function nextPlayer(){
+  if(!G)return;
+  if(G.teamYou.length>=G.target&&G.teamAI.length>=G.target){finishGame();return}
+  if(!G.queue.length){
+    if(G.phase==='main'&&G.unsold.length){
+      G.phase='unsold';G.queue=G.unsold;G.unsold=[];
+      $('gPhaseBadge').style.display='';
+      feed('🔁 <b>Unsold Round!</b> The players who missed out are back — fill your empty slots!','f-good');
+      toast('🔁 Unsold Round started!');
+      beep(520,0.15);beep(780,0.15);
+    }else{finishGame();return}
+  }
+  const p=G.queue.shift(); G.seen++;
+  G.current=p;G.currentBid=0;G.highBidder=null;G.youPassed=false;G.aiPassed=false;G.between=false;G.roundId++;G._event='';G._aiCountered=false;G._aiBluffed=false;G._aiStyle=pickAiStyle();if(!G.samePhone&&!G.remoteHost)G._aiWant=computeAiLimit();
+  if(G.samePhone)G.spTurn=(G.seen%2===1?'you':'ai');
+  showPlayer(p);
+  feed('🔨 <b>'+p.name+'</b> ('+ROLE_FULL[p.role]+' • '+p.team+') — Base '+fmt(p.base)+' • Bidding OPEN!');
+  /* Reference system: ek team full/broke ho to bache hue players seedha dusri team ko base price pe — bidding band */
+  if(!G.samePhone&&!G.remoteGuest){
+    const _youDone=G.teamYou.length>=G.target||G.purseYou<p.base;
+    const _aiDone=G.teamAI.length>=G.target||G.purseAI<p.base;
+    if((_youDone||_aiDone)&&!(_youDone&&_aiDone)){
+      const _taker=_youDone?'ai':'you';
+      G.between=false;
+      $('bidStatus').innerHTML='<div class="big">AUTO</div><div class="small">'+(_taker==='ai'?'Your team is full — remaining players go to the opponent at base price.':'Opponent team is full — remaining players come to you at base price.')+'</div>';
+      $('bidChips').innerHTML='';$('passBtn').style.display='none';$('leloBtn').style.display='none';
+      updatePurses();renderTeams();fbPushState();
+      G.endTimeout=setTimeout(()=>{if(!G.between)awardPlayer(_taker,p.base,'auto')},950);
+      return;
+    }
+  }
+  startTimer();
+  /* AI initial decision */
+  if(G.teamAI.length>=G.target){setTimeout(()=>aiPass(true),800)}
+  else if(!G.remoteHost&&!G.samePhone)scheduleAI(aiDelay());
+  renderBidArea();updatePurses();renderTeams();fbPushState();
+}
+function roleIconSVG(role){
+  if(role==='BAT')return '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M15.5 2.5l6 6-8.8 8.8c-.8.8-2 .8-2.8 0l-1.7-1.7c-.8-.8-.8-2 0-2.8l7.3-10.3z" fill="#fff"/><circle cx="4.5" cy="19.5" r="2.6" fill="#fff"/></svg>';
+  if(role==='BOWL')return '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="9" fill="#fff"/><path d="M8 4.5c3 3.5 3 11.5 0 15M16 4.5c-3 3.5-3 11.5 0 15" stroke="#0a3f48" stroke-width="1.6" fill="none"/></svg>';
+  if(role==='WK')return '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M7 11V6.5a2.5 2.5 0 0 1 5 0V11m0-4.5a2.5 2.5 0 0 1 5 0V13a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 3 13.5V11a2.5 2.5 0 0 1 4 0z" fill="#fff"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M16 3l5 5-7.5 7.5c-.7.7-1.7.7-2.4 0l-1.4-1.4c-.7-.7-.7-1.7 0-2.4L16 3z" fill="#fff"/><circle cx="5" cy="19" r="2.2" fill="#fff"/><circle cx="19" cy="18.5" r="1.6" fill="#fff" opacity=".7"/></svg>';
+}
+function pVisualHTML(p){
+  return '<div class="pVis" style="background:linear-gradient(160deg,'+teamColor(p.team)+',#0b2f35 135%)">'
+    +'<div class="pVisRating">'+(p.rating||'—')+'</div>'
+    +'<div class="pVisInit">'+initials(p.name)+'</div>'
+    +'<div class="pVisIcon">'+roleIconSVG(p.role)+'</div>'
+    +'<div class="pVisTeam">'+p.team+'</div></div>';
+}
+function showPlayer(p){
+  $('pAvatar').innerHTML=pVisualHTML(p);
+  $('pName').textContent=p.name;
+  $('pMeta').textContent=ROLE_FULL[p.role]+' • '+p.team+' • Base Pool';
+  if(p.rating){const starsN=Math.max(1,Math.round(p.rating/20));$('pStars').textContent='★'.repeat(starsN)+'☆'.repeat(5-starsN)+'  '+p.rating;$('pRating').textContent=p.rating;}
+  else{$('pStars').textContent='☆☆☆☆☆  No Rating';$('pRating').textContent='—';}
+  $('pBase').textContent=fmt(p.base);
+  $('pBadges').innerHTML='<span class="badge">'+TIER_FULL[p.tier]+'</span><span class="badge blue">'+p.role+'</span>'+(G.spinStarName===p.name?'':'')+(spinInfo.date===todayStr()&&spinInfo.star===p.name&&(G.mode==='quick'||G.mode==='live')?'<span class="badge pro">🎰 YOUR SPIN STAR</span>':'');
+  $('soldStamp').style.display='none';
+  $('chatBubble').style.display='none';
+  $('leloBtn').style.display='none';
+  $('passBtn').style.display='';$('passBtn').disabled=false;$('passBtn').textContent='Pass 🙅';
+}
+function startTimer(){
+  stopTimers(); /* clears ai/end too, but we set ai after */
+  G.timeLeft=G.timerMax;
+  updateTimerUI();
+  G.timerInt=setInterval(()=>{
+    if(!G||G.between)return;
+    G.timeLeft=Math.round((G.timeLeft-0.1)*10)/10;
+    updateTimerUI();
+    if(G.timeLeft<=0){clearInterval(G.timerInt);if(G.samePhone)spPass(true);else resolveRound()}
+  },100);
+}
+function updateTimerUI(){
+  if(!G)return;
+  const t=Math.ceil(G.timeLeft);
+  $('timerNum').textContent=t;
+  const _warn=G.timerMax>=10?5:4; /* reference fairWarningAtMs */
+  $('timerNum').classList.toggle('low',t<=_warn);
+  const bar=$('timerBar'); bar.style.width=Math.max(0,G.timeLeft/G.timerMax*100)+'%'; bar.classList.toggle('low',t<=_warn);
+  $('roundLbl').textContent='PLAYER '+G.seen+'/'+G.totalQ;
+}
+function bidOptions(){
+  /* Reference bid system: hamesha 3 options — next bid, +₹1 Cr, +₹4 Cr (jump) */
+  if(!G||!G.current)return[];
+  if(G.teamYou.length>=G.target)return[];
+  const p=G.current, cap=maxAffordable(G.purseYou,G.teamYou.length);
+  const next=!G.currentBid?p.base:G.currentBid+1;
+  return [next,next+1,next+4].filter((v,i,a)=>a.indexOf(v)===i&&v>G.currentBid&&v<=cap);
+}
+function renderBidArea(){
+  if(!G||!G.current)return;
+  if(G.samePhone){spRenderBidArea();return}
+  const status=$('bidStatus'), chips=$('bidChips');
+  const bs=$('bidStatus');
+  if(G.between){bs.innerHTML='<div class="big">…</div>';chips.innerHTML='';return}
+  if(G.highBidder==='you'){
+    bs.innerHTML='<div class="big gold">🏆 You are leading — '+fmt(G.currentBid)+'</div><div class="small">If the AI outbids, press "Let Them Take It". Clock runs out = player is yours!</div>';
+    chips.innerHTML='';
+    $('passBtn').textContent='✓ You Are Winning';$('passBtn').disabled=true;$('leloBtn').style.display='none';
+  }else if(G.highBidder==='ai'){
+    bs.innerHTML='<div class="big" style="color:#ffb0b6">AI is leading — '+fmt(G.currentBid)+'</div><div class="small">'+(G.youPassed?'You have passed — the player will go to the AI.':'Outbid or press Let Them Take It!')+'</div>';
+    $('passBtn').textContent='Pass 🙅';$('passBtn').disabled=G.youPassed;
+    $('leloBtn').style.display=G.youPassed?'none':'';$('leloBtn').style.width='100%';
+    if(!G.youPassed)$('gameActions').style.gridTemplateColumns='1fr 1fr'; 
+    const opts=bidOptions();
+    chips.innerHTML=opts.map(v=>'<button class="chip" onclick="placeUserBid('+v+')"><div class="amt">₹'+v+' Cr</div><div class="sub">'+(v===G.currentBid+1?'OUTBID +1':'BID +'+(v-G.currentBid))+'</div></button>').join('');
+    if(!opts.length)chips.innerHTML='<div class="mut" style="grid-column:1/-1;text-align:center">'+(G.teamYou.length>=G.target?'✅ Your team is full! Press Pass and give the AI a chance.':'Only the slot reservation is left in your purse — you cannot bid.')+'</div>';
+  }else{
+    bs.innerHTML='<div class="big">Bidding OPEN!</div><div class="small">'+(G.aiPassed?'AI has passed. You are the only one left — bid or Pass!':'Tap a price to bid — every bid resets the clock!')+'</div>';
+    $('passBtn').textContent='Pass 🙅';$('passBtn').disabled=false;$('leloBtn').style.display='none';
+    const opts=bidOptions();
+    chips.innerHTML=opts.map(v=>'<button class="chip" onclick="placeUserBid('+v+')"><div class="amt">₹'+v+' Cr</div><div class="sub">'+(v===G.current.base?'BASE PRICE':'+'+(v-G.current.base))+'</div></button>').join('');
+    if(!opts.length)chips.innerHTML='<div class="mut" style="grid-column:1/-1;text-align:center">'+(G.teamYou.length>=G.target?'✅ Your team is full! Press Pass and give the AI a chance.':'Not enough purse left (₹1 Cr is kept safe for your other slots).')+'</div>';
+  }
+  if(G.highBidder==='ai'&&!G.youPassed)$('gameActions').style.gridTemplateColumns='1fr 1fr';
+  else if(G.highBidder!=='ai')$('gameActions').style.gridTemplateColumns='1fr';
+}
+function placeUserBid(amount){
+  if(!G||G.between||G.youPassed||!G.current)return;
+  if(G.teamYou.length>=G.target){toast('✅ Team is full ('+G.target+'/'+G.target+')!');return}
+  if(amount<=G.currentBid){toast('Bid a little higher!');return}
+  const cap=maxAffordable(G.purseYou,G.teamYou.length);
+  if(amount>cap){toast('Not enough purse left! Keep some safe for your other slots.');beep(220,0.15);return}
+  const _prevBid=G.currentBid;
+  G.currentBid=amount;G.highBidder='you';
+  G._userJumps=(G._userJumps||0)+1;G._userJumpSum=(G._userJumpSum||0)+(amount-(_prevBid||0));
+  G.timeLeft=G.timerMax;updateTimerUI();
+  feed('💰 You bid <b>'+fmt(amount)+'</b> <span class="f-you">— you are in the lead!</span>','f-you');
+  beep(720,0.1);
+  if(G.isLive&&Math.random()<0.3)opponentSay(LIVE_QUOTES_BID[Math.floor(Math.random()*LIVE_QUOTES_BID.length)]);
+  renderBidArea();fbPushState();
+  if(G.teamAI.length<G.target){if(!G.remoteHost&&!G.samePhone)scheduleAI(aiDelay())}
+  else aiPass(true);
+  /* Reference system: AI outbid hi nahi kar sakta to lot turant close — wait kyu? */
+  if(!G.samePhone&&!G.remoteHost&&G.teamAI.length<G.target&&maxAffordable(G.purseAI,G.teamAI.length)<G.currentBid+1){
+    clearTimeout(G.aiTimeout);
+    G.endTimeout=setTimeout(()=>{if(!G.between&&G.highBidder==='you')awardPlayer('you',G.currentBid,'outbid')},900);
+  }
+}
+function aiDelay(){
+  /* Per-player bidding style (keen/steady/cagey/sniper) — timing kabhi pattern nahi banti */
+  const st=G._aiStyle||{open:[.6,1.4],reply:[.3,.9],late:[2.5,4],wait:.1,jump:.25};
+  const rnd=a=>a[0]+Math.random()*(a[1]-a[0]);
+  let base;
+  if(!G.currentBid)base=rnd(st.open)*1000;
+  else if(Math.random()<st.wait)base=Math.max(320,(G.timeLeft-rnd(st.late))*1000);
+  else base=rnd(st.reply)*1000;
+  if(aiLevel==='relaxed')base+=350; if(aiLevel==='pro')base-=180;
+  if(G&&G.current&&G.highBidder==='you'&&G.teamAI.length<G.target){
+    const lim=G._aiWant||0;
+    if(lim>0&&G.currentBid>=lim*0.8)base=Math.min(base,420);
+  }
+  return Math.max(300,Math.min(base,4500));
+}
+function scheduleAI(delay){
+  clearTimeout(G.aiTimeout);
+  const rid=G.roundId;
+  G.aiTimeout=setTimeout(()=>{if(G&&G.roundId===rid&&!G.between)aiDecide()},delay);
+}
+function aiDecide(){
+  if(!G||G.between||!G.current||G.aiPassed)return;
+  const p=G.current;
+  if(G.teamAI.length>=G.target){aiPass(true);return}
+  if(G.highBidder==='ai')return; /* already leading */
+  const cap=maxAffordable(G.purseAI,G.teamAI.length);
+  const cnt=r=>G.teamAI.filter(x=>x.role===r).length;
+  const desAI=G.target>=25?{WK:2,BAT:7,AR:5,BOWL:8}:G.mode==='mega'?{WK:1,BAT:3,AR:2,BOWL:3}:{WK:1,BAT:2,AR:1,BOWL:1};
+  const roleNeeded=cnt(p.role)<desAI[p.role];
+  const mustHave=p.tier==='M'||effRating(p)>=92||(p.tier==='S'&&roleNeeded&&cnt(p.role)===desAI[p.role]-1);
+  const slotsLeftAI=Math.max(1,G.target-G.teamAI.length);
+  const planned=(typeof G._aiWant==='number')?G._aiWant:null;
+  let limit;
+  if(planned!==null){
+    /* Reference system: per-player planned limit (brain/heuristic), pehle se tay */
+    limit=planned;
+    if(mustHave){
+      const frac=G.mode==='biggest'?0.07:G.mode==='mega'?0.3:0.42;
+      const lvlFrac=aiLevel==='pro'?1.25:aiLevel==='relaxed'?0.8:1;
+      const slotBoost=slotsLeftAI<=2?1.5:slotsLeftAI<=4?1.2:1;
+      limit=Math.max(limit,Math.floor(G.purseAI*frac*lvlFrac*slotBoost));
+    }
+    const youCan=G.teamYou.length<G.target?maxAffordable(G.purseYou,G.teamYou.length):0;
+    if(youCan>0)limit=Math.min(limit,Math.max(p.base,youCan+1));
+    const next0=!G.currentBid?p.base:G.currentBid+1;
+    if(G.highBidder==='you'&&!G._aiBluffed&&(p.tier==='M'||p.tier==='S')&&slotsLeftAI>=2&&next0<=Math.max(2,Math.floor(valueOf(p,G.teamAI)*0.9))&&Math.random()<(aiLevel==='pro'?0.25:0.18)){limit=Math.max(limit,next0);G._aiBluffed=true}
+    limit=Math.min(cap,limit);
+    if(limit<p.base){if(cap>=p.base&&mustHave)limit=p.base;else{aiPass(false);return}}
+    if(!G.currentBid&&cap>=p.base)limit=Math.max(limit,p.base);
+  }else{
+    /* Fallback value-path (Same Phone / purane flows ke liye) */
+    const val=valueOf(p,G.teamAI);
+    const lvlMult=aiLevel==='relaxed'?0.8:aiLevel==='pro'?1.16:1;
+    const stretch=(p.tier==='M'||p.tier==='S')?(aiLevel==='pro'?1.18:1.1):1;
+    let maxBid=Math.min(cap,Math.floor(val*lvlMult*stretch));
+    if((G._userPassAfterBid||0)>=2&&G.highBidder==='you')maxBid=Math.floor(maxBid*1.08);
+    const userCnt=G.teamYou.filter(x=>x.role===p.role).length;
+    const userNeeds=G.teamYou.length<G.target&&userCnt<desAI[p.role];
+    if(userNeeds&&(p.tier==='M'||p.tier==='S'))maxBid=Math.floor(maxBid*(aiLevel==='pro'?1.28:aiLevel==='balanced'?1.12:1.0));
+    const reserveKeep=G.mode==='mega'?20:G.mode==='biggest'?100:10;
+    const avgSlotAI=G.purseAI/slotsLeftAI;
+    const futureNeed=(slotsLeftAI-1)*Math.max(1.5,(G.mode==='mega'?100/11:10)*0.3);
+    let planCap=G.purseAI-reserveKeep-futureNeed;
+    if(p.tier==='M')planCap+=avgSlotAI*0.35;
+    const fillNow=slotsLeftAI>=remainingCount()*0.75||G.phase==='unsold';
+    if(!fillNow)maxBid=Math.min(maxBid,Math.max(p.base,Math.floor(planCap)));
+    if(G.phase!=='unsold'){
+      const frac2=slotsLeftAI===1?0.95:G.mode==='biggest'?0.22:0.45;
+      maxBid=Math.min(maxBid,Math.max(p.base,Math.floor(G.purseAI*frac2)+(p.tier==='M'?2:0)));
+    }
+    maxBid=Math.min(cap,maxBid);
+    if(maxBid<p.base&&cap>=p.base&&roleNeeded)maxBid=p.base;
+    if(!G.currentBid){
+      const _rem=remainingCount();
+      const _fillPress=slotsLeftAI/Math.max(1,_rem+1);
+      const _junk=(p.tier==='V'&&effRating(p)<82&&_fillPress<0.8)
+        ||(p.tier==='R'&&effRating(p)<80&&!roleNeeded&&_fillPress<0.6)
+        ||(!roleNeeded&&p.tier!=='M'&&p.tier!=='S'&&effRating(p)<85&&_fillPress<=0.55);
+      if(_junk&&cap>=p.base){aiPass(false);return}
+      if(cap>=p.base)maxBid=Math.max(maxBid,p.base);
+    }
+    if(mustHave){
+      const _allOut=Math.floor(G.purseAI*(G.mode==='biggest'?0.07:G.mode==='mega'?0.3:0.42)*(aiLevel==='pro'?1.25:aiLevel==='relaxed'?0.8:1)*(slotsLeftAI<=2?1.5:slotsLeftAI<=4?1.2:1));
+      maxBid=Math.min(cap,Math.max(maxBid,_allOut));
+    }
+    limit=maxBid;
+    if(limit<p.base){aiPass(false);return}
+  }
+  const next=!G.currentBid?p.base:G.currentBid+1;
+  function placeAiBid(amt){
+    if(amt>cap||amt<=G.currentBid){aiPass(false);return}
+    if(G.highBidder==='you')G._aiCountered=true;
+    G.currentBid=amt;G.highBidder='ai';
+    G.timeLeft=G.timerMax;updateTimerUI();
+    feed('🤖 '+(G.isLive?G.opponentName:'AI')+' bid <b>'+fmt(amt)+'</b>','f-ai');
+    beep(440,0.12,'triangle');
+    if(G.isLive&&Math.random()<0.35)opponentSay('I have bid! 😎 Now your move');
+    renderBidArea();
+    if(G.youPassed){G.endTimeout=setTimeout(()=>{if(!G.between)awardPlayer('ai',amt,'pass')},800)}
+  }
+  if(next>limit){
+    if(G.highBidder==='you'&&!G._aiCountered&&mustHave&&next<=cap&&G.currentBid<=Math.floor(cap*0.5)){G._aiCountered=true;placeAiBid(next);return}
+    aiPass(false);return;
+  }
+  let desired=next;
+  const st=G._aiStyle||{jump:.25};
+  if(!G.currentBid){
+    if(Math.random()<st.jump/2)desired=Math.max(p.base,Math.min(limit,p.base+1+Math.floor(Math.random()*2)));
+  }else{
+    const far=limit-next>=4;
+    const jch=far?Math.min(0.8,st.jump*1.8):st.jump;
+    if(Math.random()<jch&&limit-next>=2){
+      let k=2+Math.floor(Math.random()*3);
+      while(k>1&&next+(k-1)>limit)k--;
+      desired=next+(k-1);
+      if(!far&&k>=3)desired=next+1;
+    }
+    if(planned!==null&&aiLevel==='pro'){
+      const uCeil=G.teamYou.length<G.target?maxAffordable(G.purseYou,G.teamYou.length):0;
+      if(uCeil>0&&limit>=uCeil+1&&Math.random()<0.15)desired=uCeil+1;
+    }
+  }
+  desired=Math.max(next,Math.min(desired,limit,cap));
+  placeAiBid(desired);
+}
+function aiPass(forced){
+  if(!G||G.aiPassed||G.between)return;
+  G.aiPassed=true;
+  let _reason='is not worth fighting for';
+  try{
+    const _p=G.current,_val=valueOf(_p,G.teamAI);
+    const _cnt=G.teamAI.filter(x=>x.role===_p.role).length;
+    const _desAI=G.target>=25?{WK:2,BAT:7,AR:5,BOWL:8}:G.mode==='mega'?{WK:1,BAT:3,AR:2,BOWL:3}:{WK:1,BAT:2,AR:1,BOWL:1};
+    if(forced)_reason='team is already full';
+    else if(_cnt>=_desAI[_p.role])_reason='does not fit the team shape right now';
+    else if(G.currentBid>=_val)_reason='your bid is too high — saving purse for the next players';
+    else if(G.purseAI/Math.max(1,G.target-G.teamAI.length)<3)_reason='purse is running low';
+  }catch(e){}
+  feed('⚔️ <b>'+(G.isLive?G.opponentName:'AI')+'</b> <b>passed</b> — '+G.current.name+' '+_reason+'.','f-ai');
+  if(G.isLive)opponentSay(LIVE_QUOTES_PASS[Math.floor(Math.random()*LIVE_QUOTES_PASS.length)]);
+  if(G.youPassed){fbPushState();resolveRound();return}
+  renderBidArea();fbPushState();
+}
+function userPass(){
+  if(!G||G.between||G.youPassed||!G.current)return;
+  if(G.remoteGuest){fbGuestPass();return}
+  if(G.samePhone){spPass(false);return}
+  if(G.highBidder==='you'){toast('You are already winning! 🏆');return}
+  G.youPassed=true;
+  if(G.currentBid>0)G._userPassAfterBid=(G._userPassAfterBid||0)+1;
+  feed('🙅 You <b>passed</b>.','f-you');
+  beep(300,0.12);
+  clearTimeout(G.aiTimeout);
+  if(G.aiPassed){resolveRound();return}
+  if(G.highBidder==='ai'){
+    renderBidArea();
+    G.endTimeout=setTimeout(()=>{if(!G.between)awardPlayer('ai',G.currentBid,'pass')},750);
+    return;
+  }
+  /* Reference "Let Them Take It" system (yourPass): planned limit + leLoGuard decide who takes him at base */
+  const _p=G.current;
+  const _planned=(typeof G._aiWant==='number')?G._aiWant:null;
+  if(_planned!==null){
+    const _aiCan=G.teamAI.length<G.target&&maxAffordable(G.purseAI,G.teamAI.length)>=_p.base;
+    const _youCan=G.teamYou.length<G.target&&maxAffordable(G.purseYou,G.teamYou.length)>=_p.base;
+    const _big=(G.mode==='mega'||G.mode==='biggest');
+    if(G.phase==='main'&&_big&&(!_aiCan||_planned<_p.base)){resolveRound();return}
+    if(G.phase==='main'&&!_big&&_youCan&&_aiCan&&_planned<_p.base){resolveRound();return}
+    if(G.phase==='unsold'&&!_big&&_youCan&&_aiCan&&_planned<_p.base){handleNoBid();return}
+    const _guard=aiLevel==='relaxed'?99:aiLevel==='pro'?0:2; /* reference leLoGuard: easy 99 / medium 2 / hard 0 */
+    const _aiTakes=_aiCan&&(_planned>=_p.base||!_youCan||(G.teamAI.length-G.teamYou.length)<_guard);
+    if(_aiTakes){feed('🤲 You said <b>Let Them Take It</b> — the AI takes him at base price.','f-ai');G.endTimeout=setTimeout(()=>{if(!G.between)awardPlayer('ai',_p.base,'lelo')},500);renderBidArea();return}
+    if(_youCan){feed('🎁 The AI lets him go — he is yours at base price!','f-good');G.endTimeout=setTimeout(()=>{if(!G.between)awardPlayer('you',_p.base,'lelo')},500);renderBidArea();return}
+    resolveRound();return;
+  }
+  /* force AI decision */
+  const rid=G.roundId;
+  G.aiTimeout=setTimeout(()=>{if(G&&G.roundId===rid&&!G.between)aiDecide()},400);
+  renderBidArea();
+}
+function userLeLo(){
+  if(!G||G.between||G.highBidder!=='ai')return;
+  if(G.remoteGuest){fbSendIntent('lelo',G.currentBid);feed('🤝 You pressed <b>“Let Them Take It”</b> — waiting for host confirmation…','f-you');return}
+  if(G.samePhone){spLeLo();return}
+  feed('🤝 You pressed <b>“Let Them Take It”</b> — '+G.current.name+' goes to the AI for '+fmt(G.currentBid)+'! Money saved!','f-you');
+  awardPlayer('ai',G.currentBid,'lelo');
+}
+function startSamePhone(spMode){
+  const m=(spMode==='mega'||spMode==='biggest')?spMode:'quick';
+  startGame(m,{opponent:'Player 2',edition:selEdition,samePhone:true});
+}
+function spBid(amount){
+  if(!G||!G.samePhone||G.between||!G.current)return;
+  const who=G.spTurn||'you';
+  const other=who==='you'?'ai':'you';
+  const purse=who==='you'?G.purseYou:G.purseAI;
+  const teamLen=who==='you'?G.teamYou.length:G.teamAI.length;
+  if(teamLen>=G.target){toast('Team is full! Press Pass');return}
+  if((who==='you'&&G.youPassed)||(who==='ai'&&G.aiPassed))return;
+  const cap=maxAffordable(purse,teamLen);
+  if(amount<=G.currentBid||amount>cap){beep(220,0.12);toast('That is not a valid bid');return}
+  G.currentBid=amount;G.highBidder=who;
+  const nm=who==='you'?'Player 1':'Player 2';
+  feed('💰 <b>'+nm+'</b> bid <b>'+fmt(amount)+'</b>',who==='you'?'f-you':'f-ai');
+  beep(who==='you'?720:440,0.1);
+  const otherPassed=other==='you'?G.youPassed:G.aiPassed;
+  if(otherPassed){awardPlayer(who,amount,'timer');return}
+  G.spTurn=other;G.timeLeft=G.timerMax;updateTimerUI();spRenderBidArea();
+}
+function spPass(fromTimeout){
+  if(!G||!G.samePhone||G.between||!G.current)return;
+  const who=G.spTurn||'you';
+  const other=who==='you'?'ai':'you';
+  const nm=who==='you'?'Player 1':'Player 2';
+  if(who==='you')G.youPassed=true;else G.aiPassed=true;
+  feed(fromTimeout?('⏰ '+nm+' ran out of time — auto Pass!'):('🙅 <b>'+nm+'</b> passed'),who==='you'?'f-you':'f-ai');
+  beep(300,0.12);
+  if(G.highBidder===other){awardPlayer(other,G.currentBid,'pass');return}
+  const otherPassed=other==='you'?G.youPassed:G.aiPassed;
+  if(otherPassed){resolveRound();return}
+  G.spTurn=other;G.timeLeft=G.timerMax;updateTimerUI();spRenderBidArea();
+}
+function spLeLo(){
+  if(!G||!G.samePhone||G.between||!G.current||!G.highBidder)return;
+  const who=G.spTurn||'you';
+  const other=who==='you'?'ai':'you';
+  if(G.highBidder!==other)return;
+  const nm=who==='you'?'Player 1':'Player 2';
+  const onm=other==='you'?'Player 1':'Player 2';
+  feed('🤝 <b>'+nm+'</b> pressed <b>“Let Them Take It”</b> — '+G.current.name+' goes to '+onm+' for '+fmt(G.currentBid)+'!',who==='you'?'f-you':'f-ai');
+  awardPlayer(other,G.currentBid,'lelo');
+}
+function spRenderBidArea(){
+  const bs=$('bidStatus'),chips=$('bidChips');
+  if(G.between){chips.innerHTML='';$('leloBtn').style.display='none';return}
+  const actor=G.spTurn||'you';
+  const other=actor==='you'?'ai':'you';
+  const actorName=actor==='you'?'Player 1':'Player 2';
+  const otherName=other==='you'?'Player 1':'Player 2';
+  const purse=actor==='you'?G.purseYou:G.purseAI;
+  const teamLen=actor==='you'?G.teamYou.length:G.teamAI.length;
+  if(G.highBidder===other){
+    bs.innerHTML='<div class="big" style="color:'+(other==='you'?'var(--gold)':'#ffb0b6')+'">👉 '+actorName+"'s turn — "+otherName+' is leading ('+fmt(G.currentBid)+')</div><div class="small">Bid higher or press Let Them Take It. Give the phone to '+actorName+'! 📱</div>';
+  }else if(!G.currentBid){
+    bs.innerHTML='<div class="big">👉 '+actorName+"'s turn — place the first bid!</div>"+'<div class="small">Give the phone to '+actorName+'. Bid or press Pass.</div>';
+  }else{
+    bs.innerHTML='<div class="big">👉 '+actorName+"'s turn</div>"+'<div class="small">Give the phone to '+actorName+'!</div>';
+  }
+  const cap=maxAffordable(purse,teamLen);
+  const _nxt=!G.currentBid?G.current.base:G.currentBid+1;let cand=[_nxt,_nxt+1,_nxt+4];
+  cand=cand.filter((v,i)=>cand.indexOf(v)===i&&v>G.currentBid&&v<=cap).slice(0,4);
+  if(teamLen>=G.target){
+    chips.innerHTML='<div class="mut" style="grid-column:1/-1;text-align:center">✅ '+actorName+'s team is full — press Pass.</div>';
+  }else if(cand.length){
+    chips.innerHTML=cand.map(v=>'<button class="chip" onclick="spBid('+v+')"><div class="amt">₹'+v+' Cr</div><div class="sub">'+(v===G.current.base?'BASE PRICE':'+'+(v-G.current.base))+'</div></button>').join('');
+  }else{
+    chips.innerHTML='<div class="mut" style="grid-column:1/-1;text-align:center">No purse space left for this player — press Pass.</div>';
+  }
+  const pb=$('passBtn');pb.textContent='Pass 🙅 ('+actorName+')';pb.disabled=false;
+  const ll=$('leloBtn');
+  if(G.highBidder===other){ll.style.display='';ll.textContent='Let Them Take It → '+otherName}
+  else ll.style.display='none';
+  $('gameActions').style.gridTemplateColumns=(G.highBidder===other)?'1fr 1fr':'1fr';
+}
+function resolveRound(){
+  if(!G||G.between)return;
+  clearInterval(G.timerInt);clearTimeout(G.aiTimeout);
+  if(G.highBidder){awardPlayer(G.highBidder,G.currentBid,'timer')}
+  else handleNoBid();
+}
+function awardPlayer(who,price,reason){
+  if(!G||G.between||!G.current)return;
+  G.between=true;clearInterval(G.timerInt);clearTimeout(G.aiTimeout);
+  const p=G.current;
+  const rec={name:p.name,role:p.role,team:p.team,base:p.base,rating:p.rating,tier:p.tier,paid:price};
+  if(who==='you'){G.teamYou.push(rec);G.purseYou-=price;if(rec.tier==='M'||rec.tier==='S')G._userStarWins=(G._userStarWins||0)+1;G._userPaidByTier=G._userPaidByTier||{};G._userPaidByTier[rec.tier]=Math.max(G._userPaidByTier[rec.tier]||0,price)}
+  else{G.teamAI.push(rec);G.purseAI-=price}
+  G._event='SOLD:'+who+':'+price;
+  const st=$('soldStamp');st.textContent='SOLD • '+fmt(price);st.className='soldStamp '+(who==='you'?'you':'ai');st.style.display=''; /* reference stamp: blue YOU / red AI */
+  $('bidStatus').innerHTML='<div class="big '+(who==='you'?'gold':'')+'" style="'+(who==='ai'?'color:#ffb0b6':'')+'">🔨 SOLD to '+(who==='you'?(G.samePhone?'PLAYER 1':'YOU'):(G.samePhone?'PLAYER 2':G.isLive?G.opponentName:'AI'))+' — '+fmt(price)+'</div><div class="small">'+(G.samePhone?(who==='you'?'Player 1 joins team 1!':'Player 2 joins team 2!'):p.name+' joins your team!')+'</div>';
+  $('bidChips').innerHTML='';$('leloBtn').style.display='none';
+  feed('🔨 <b>SOLD!</b> '+p.name+' → '+(G.samePhone?(who==='you'?'Player 1':'Player 2'):who==='you'?'you':'AI')+' <b>'+fmt(price)+'</b>'+(reason==='lelo'?' (Let Them Take It)':''),who==='you'?'f-good':'f-ai');
+  speak('बिक गया! '+p.name+', '+price+' करोड़ में '+(who==='you'?'आपको':'एआई को')+' गया!');
+  beep(180,0.12,'square');setTimeout(()=>beep(660,0.14),140);
+  if(who==='you'&&G.isLive)opponentSay('Hey, that was my target 😭');
+  updatePurses();renderTeams();fbPushState();
+  G.endTimeout=setTimeout(()=>nextPlayer(),(G.mode==='quick'||G.mode==='live')?1100:700); /* reference pauseAfterSoldMs */
+}
+function startDraw(p){
+  /* Reference spinDraw: unsold round me no-bid par random draw, stamp flip hoke winner par rukta hai */
+  const st=$('soldStamp');st.className='soldStamp';st.style.display='';
+  $('bidStatus').innerHTML='<div class="big">🎲 Random Draw!</div><div class="small">Nobody bid for '+p.name+' again — the lucky draw decides!</div>';
+  $('bidChips').innerHTML='';$('leloBtn').style.display='none';$('passBtn').style.display='none';
+  feed('🎲 <b>Random draw!</b> '+p.name+' went unsold again — luck decides who gets him at base price.','f-good');
+  beep(520,0.12);
+  const winner=Math.random()<0.5?'you':'ai';
+  let i=0;const steps=12;
+  const flip=()=>{
+    const side=(i%2===0)?(winner==='you'?'ai':'you'):winner;
+    st.textContent=side==='you'?'YOU?':'AI?';st.className='soldStamp '+(side==='you'?'you':'ai');
+    beep(side==='you'?700:420,0.05);
+    i++;
+    if(i<steps){G.endTimeout=setTimeout(flip,70+i*i*3)}
+    else{G.between=false;awardPlayer(winner,p.base,'draw')}
+  };
+  flip();
+}
+function handleNoBid(){
+  if(!G||G.between)return;
+  G.between=true;clearTimeout(G.aiTimeout);
+  const p=G.current;
+  /* Reference unsold-round rules: 5v5 quick me random draw; mega/biggest me zyada khali slots wali side ko base par */
+  const _youCanD=G.teamYou.length<G.target&&maxAffordable(G.purseYou,G.teamYou.length)>=p.base;
+  const _aiCanD=G.teamAI.length<G.target&&maxAffordable(G.purseAI,G.teamAI.length)>=p.base;
+  if(G.phase!=='main'&&!G.samePhone){
+    if(G.mode!=='mega'&&G.mode!=='biggest'&&_youCanD&&_aiCanD){startDraw(p);return}
+    if((G.mode==='mega'||G.mode==='biggest')&&(_youCanD||_aiCanD)){
+      const _sy=G.target-G.teamYou.length,_sa=G.target-G.teamAI.length;
+      let _w=_sy>_sa?'you':_sa>_sy?'ai':(Math.random()<0.5?'you':'ai');
+      if(_w==='you'&&!_youCanD)_w='ai'; if(_w==='ai'&&!_aiCanD)_w='you';
+      feed('🎲 No bids — '+p.name+' goes to the side with more empty slots at base price.');
+      G.endTimeout=setTimeout(()=>{G.between=false;awardPlayer(_w,p.base,'draw')},600);return;
+    }
+  }
+  G._event='UNSOLD';
+  const st=$('soldStamp');st.textContent='UNSOLD';st.className='soldStamp unsold';st.style.display='';
+  $('bidStatus').innerHTML='<div class="big" style="color:#ffb0b6">No bids — UNSOLD</div><div class="small">'+(G.phase==='main'?'This player will return in the Unsold Round at the end.':'Let\'s see what the lucky draw says…')+'</div>';
+  $('bidChips').innerHTML='';$('leloBtn').style.display='none';
+  feed('😶 '+p.name+' went <b>Unsold</b>.');
+  beep(240,0.18);
+  if(G.phase==='main'){G.unsold.push(p)}
+  else if(!finalAssign(p))G.leftover.push(p);
+  updatePurses();renderTeams();fbPushState();
+  G.endTimeout=setTimeout(()=>nextPlayer(),850);
+}
+function finalAssign(p){
+  const elig=[];
+  if(G.teamYou.length<G.target&&G.purseYou>=p.base)elig.push('you');
+  if(G.teamAI.length<G.target&&G.purseAI>=p.base)elig.push('ai');
+  if(!elig.length){feed('💤 '+p.name+' stayed unsold in the end too.');return false}
+  const who=elig[Math.floor(Math.random()*elig.length)];
+  const rec={name:p.name,role:p.role,team:p.team,base:p.base,rating:p.rating,tier:p.tier,paid:p.base};
+  if(who==='you'){G.teamYou.push(rec);G.purseYou-=p.base}else{G.teamAI.push(rec);G.purseAI-=p.base}
+  feed('🎲 Lucky draw/fill: <b>'+p.name+'</b> → '+(G.samePhone?(who==='you'?'Player 1':'Player 2'):who==='you'?'you':'AI')+' at base price '+fmt(p.base)+'!','f-good');
+  updatePurses();renderTeams();return true;
+}
+function compulsoryFill(){
+  if(!G||G.mode!=='biggest')return;
+  G.leftover.sort((a,b)=>a.base-b.base);
+  let progressed=true;
+  while(progressed){
+    progressed=false;
+    for(const who of ['you','ai']){
+      const team=who==='you'?G.teamYou:G.teamAI;
+      if(team.length>=23||!G.leftover.length)continue;
+      const p=G.leftover.shift();
+      let price=0;
+      if(who==='you'){price=Math.min(p.base,G.purseYou);G.purseYou-=price}
+      else{price=Math.min(p.base,G.purseAI);G.purseAI-=price}
+      team.push({name:p.name,role:p.role,team:p.team,base:p.base,rating:p.rating,tier:p.tier,paid:price,compulsory:true});
+      progressed=true;
+    }
+  }
+}
+function updatePurses(){
+  if(!G)return;
+  $('youPurse').textContent=fmt(G.purseYou);$('aiPurse').textContent=fmt(G.purseAI);
+  const slotLbl=G.mode==='biggest'?' players (min 23)':' players';
+  $('youSlots').textContent=G.teamYou.length+' / '+G.target+slotLbl;
+  $('aiSlots').textContent=G.teamAI.length+' / '+G.target+slotLbl;
+  $('youCount2').textContent='('+G.teamYou.length+'/'+G.target+')';
+}
+function miniList(team,target){
+  let h=team.map(p=>'<div class="miniP"><span>'+p.name+'</span><span class="pr">₹'+p.paid+' Cr</span></div>').join('');
+  const empt=Math.max(0,target-team.length);
+  const showEmpt=Math.min(empt,3);
+  for(let i=0;i<showEmpt;i++)h+='<div class="emptySlot">_ _ _ _ _ _ _ _ _ _</div>';
+  if(empt>3)h+='<div class="emptySlot">+'+(empt-3)+' empty slots</div>';
+  return h||'<div class="emptySlot">No players yet</div>';
+}
+function shapeLine(team){
+  if(!G||G.mode==='mega'||G.mode==='biggest')return '';
+  const has=r=>team.some(x=>x.role===r);
+  const bat=has('BAT')||has('WK');
+  const m=(ok,label)=>'<span style="font-size:10px;font-weight:800;color:'+(ok?'#3fe0d0':'#5b6b8c')+'">'+(ok?'✓':'✗')+' '+label+'</span>';
+  return '<div style="margin-top:6px;display:flex;gap:8px;justify-content:center">'+m(bat,'Batter')+m(has('BOWL'),'Bowler')+m(has('AR'),'All-Rounder')+'</div>';
+}
+function renderTeams(){
+  if(!G)return;
+  $('youTeamList').innerHTML=miniList(G.teamYou,G.target)+shapeLine(G.teamYou);
+  $('aiTeamList').innerHTML=miniList(G.teamAI,G.target)+shapeLine(G.teamAI);
+}
+
+/* ================= SCORING ================= */
+function isValuePick(rec){return rec.tier==='R'&&effRating(rec)>=83&&rec.paid<=rec.base+1}
+function playerPoints(rec,mode){
+  if(rec.tier==='V'||isValuePick(rec))return 1;
+  if(mode==='biggest')return rec.tier==='M'?4:rec.tier==='S'?3:2;
+  if(rec.tier==='M')return mode==='mega'?6:10;
+  if(rec.tier==='S')return 4;
+  return 2;
+}
+function calcScore(team,moneyLeft,mode){
+  let pp=0;const lines=[];
+  team.forEach(p=>{const pts=playerPoints(p,mode);pp+=pts;lines.push({p,pts})});
+  pp=Math.min(50,pp);
+  /* shape */
+  const cnt=r=>team.filter(x=>x.role===r).length;
+  let shape=0,shapeDetail='';
+  if(mode==='biggest'){
+    const wk=Math.min(cnt('WK'),2)/2*4, bat=Math.min(cnt('BAT'),7)/7*7, ar=Math.min(cnt('AR'),5)/5*6, bo=Math.min(cnt('BOWL'),8)/8*8;
+    shape=Math.round(wk+bat+ar+bo);
+    shapeDetail='WK '+Math.round(wk)+'/4 • BAT '+Math.round(bat)+'/7 • AR '+Math.round(ar)+'/6 • BOWL '+Math.round(bo)+'/8';
+  }else if(mode==='mega'){
+    const wk=cnt('WK')>=1?5:0, bat=Math.min(cnt('BAT'),3)/3*8, ar=Math.min(cnt('AR'),2)/2*6, bo=Math.min(cnt('BOWL'),3)/3*6;
+    shape=Math.round(wk+bat+ar+bo);
+    shapeDetail='WK '+wk+'/5 • BAT '+Math.round(bat)+'/8 • AR '+Math.round(ar)+'/6 • BOWL '+Math.round(bo)+'/6';
+  }else{
+    const b=(cnt('BAT')+cnt('WK'))>=1?8:0, bo=cnt('BOWL')>=1?8:0, ar=cnt('AR')>=1?8:0; /* WK = Batter group (reference) */
+    shape=b+bo+ar+((b&&bo&&ar)?1:0);
+    shapeDetail='BAT '+(b?8:0)+'/8 • BOWL '+(bo?8:0)+'/8 • AR '+(ar?8:0)+'/8'+((b&&bo&&ar)?' • Teeno bonus +1':'');
+  }
+  let moneyPts=mode==='mega'?Math.min(10,Math.floor(moneyLeft/2)):mode==='biggest'?Math.min(10,Math.floor(moneyLeft/10)):Math.min(10,moneyLeft);
+  if(moneyLeft<=0)moneyPts=-5; /* rule: purse bilkul 0 bacha to -5 points, warna koi cut nahi */
+  /* skill */
+  const target=mode==='biggest'?25:mode==='mega'?11:5; let skill=0;
+  team.forEach(p=>{
+    const val=p.base*(0.72+effRating(p)/100*0.62);
+    const ratio=val/Math.max(1,p.paid);
+    const c=Math.max(0,Math.min(1,(ratio-0.82)/0.5));
+    skill+=c*(15/target);
+  });
+  skill=Math.round(Math.min(15,skill));
+  const empty=target-team.length;
+  const penalty=mode==='quick'?0:empty*4; /* reference: empty places penalty sirf Mega me (Biggest user rule) */
+  let total=pp+shape+moneyPts+skill-penalty;
+  total=Math.max(0,Math.min(100,total));
+  return{players:pp,shape:shape,money:moneyPts,skill:skill,penalty:penalty,total:total,empty:empty,shapeDetail:shapeDetail,lines:lines};
+}
+
+/* ================= FINISH ================= */
+function finishGame(){
+  if(!G)return;
+  stopTimers();
+  fbPushFinish();
+  const mode=G.mode==='mega'?'mega':G.mode==='biggest'?'biggest':'quick';
+  compulsoryFill();
+  const compYou=G.teamYou.filter(px=>px.compulsory).length, compAI=G.teamAI.filter(px=>px.compulsory).length;
+  const youS=calcScore(G.teamYou,G.purseYou,mode);
+  const aiS=calcScore(G.teamAI,G.purseAI,mode);
+  const won=youS.total>aiS.total, tie=youS.total===aiS.total;
+  /* stats */
+  const t=todayStr();
+  if(stats.lastDate===t)stats.streak=Math.max(1,stats.streak||1);
+  else if(stats.lastDate===yesterdayStr())stats.streak=(stats.streak||0)+1;
+  else stats.streak=1;
+  stats.lastDate=t;stats.games++;if(won)stats.wins++;stats.best=Math.max(stats.best||0,youS.total);
+  history.push({date:t,you:youS.total,ai:aiS.total,modeLabel:G.samePhone?('Same Phone 2P • '+(G.mode==='mega'?'Mega':G.mode==='biggest'?'Biggest':'Quick')):G.mode==='mega'?'Mega 11v11':G.mode==='biggest'?'Biggest 25':G.mode==='live'?'Live 5v5':'5v5 Quick',editionName:G.editionName,opp:G.opponentName});
+  if(history.length>60)history=history.slice(-60);
+  /* cards */
+  G.teamYou.forEach(p=>{
+    const c=cards[p.name]||{count:0,total:0};
+    c.count++;c.total+=p.paid;cards[p.name]=c;
+  });
+  /* remember rematch info */
+  const rem={mode:G.mode,edition:G.followEdition,opponent:G.followOpponent,sp:G.samePhone,spMode:G.mode};
+  const oppName=G.opponentName, isLive=G.isLive;
+  const isSP=G.samePhone;
+  const finalYou=JSON.parse(JSON.stringify(G.teamYou)), finalAI=JSON.parse(JSON.stringify(G.teamAI));
+  const purseYou=G.purseYou,purseAI=G.purseAI;
+  window._lastRematch=rem;window._lastScores={you:youS.total,ai:aiS.total};
+  G=null;persist();if(won&&!isSP)fbSaveLeaderboard(youS.total);
+  document.body.classList.remove('in-game');
+  /* result UI */
+  const hero=$('resultHero');
+  const verdict=isSP?(tie?'🤝 MATCH TIE!':won?'🏆 PLAYER 1 WINS!':'🏆 PLAYER 2 WINS!'):tie?'🤝 MATCH TIE!':won?'🏆 YOU WIN!':'😢 AI WINS';
+  const verdictColor=tie?'var(--cyan)':won?'var(--gold)':'#ffb0b6';
+  const mvpTeam=won?finalYou:tie?finalYou:finalAI;
+  const mvp=mvpTeam.slice().sort((a,b)=>playerPoints(b,mode)-playerPoints(a,mode)||(b.rating||0)-(a.rating||0))[0];
+  hero.innerHTML=
+    '<div class="badge '+(won?'pro':tie?'blue':'red')+'">'+(G? '' : (isLive?'LIVE RESULT':'RESULT'))+'</div>'+
+    '<div style="font-size:24px;font-weight:900;margin-top:8px;color:'+verdictColor+'">'+verdict+'</div>'+
+    '<div class="mut">vs '+(isLive||isSP?oppName:'AI Coach')+' • '+rem.edition.toUpperCase()+' edition</div>'+
+    '<div class="bigScore"><div class="sc"><div class="n gold">'+youS.total+'</div><div class="l gold">YOU</div></div><div class="vsT">vs</div><div class="sc"><div class="n" style="color:#ffb0b6">'+aiS.total+'</div><div class="l" style="color:#ffb0b6">'+(isLive||isSP?oppName.toUpperCase().slice(0,14):'AI')+'</div></div></div>'+
+    '<div class="mut">You score /100 • AI score /100 '+(mvp?'• ⭐ MVP: <b style="color:#fff">'+mvp.name+'</b> ('+mvp.rating+')':'')+'</div>'+
+    '<div class="mut" style="margin-top:4px">Money left — You '+fmt(purseYou)+' • Rival '+fmt(purseAI)+'</div>'+((compYou||compAI)?'<div class="mut" style="margin-top:4px">⚠️ Minimum-23 Rule: You got '+compYou+' • Rival got '+compAI+' compulsory signing(s) at base price</div>':'');
+  function row(label,y,a,detail){
+    return '<tr><td>'+label+(detail?'<br><span style="font-size:10px;color:var(--mut)">'+detail+'</span>':'')+'</td><td style="color:var(--gold);font-weight:800">'+y+'</td><td style="color:#ffb0b6;font-weight:800">'+a+'</td></tr>';
+  }
+  $('resultTable').innerHTML='<table class="scoreTable"><tr><th>CATEGORY</th><th>YOU</th><th>'+(isLive||isSP?oppName.toUpperCase().slice(0,12):'AI')+'</th></tr>'+
+    row('⭐ Players (max 50)',youS.players,aiS.players,(mode==='biggest'?'Marquee 4 • Star 3 • Regular 2 • Value 1':'Marquee '+(mode==='mega'?6:10)+' • Star 4 • Value 1'))+
+    row('🏏 Team Shape (25)',youS.shape,aiS.shape,youS.shapeDetail)+
+    row('💰 Money Left (max 10)',youS.money,aiS.money,'You '+fmt(purseYou)+' • Rival '+fmt(purseAI))+
+    row('🧠 Auction Skill (15)',youS.skill,aiS.skill,'Value buy = more skill')+
+    ((youS.penalty||aiS.penalty)?row('➖ Empty Slot (−4 each)','−'+youS.penalty,'−'+aiS.penalty,youS.empty?youS.empty+' empty slot':'XI complete 🎉'):'')+
+    '<tr class="tot"><td>TOTAL /100</td><td>'+youS.total+'</td><td>'+aiS.total+'</td></tr></table>';
+  $('resultYouTeam').innerHTML=finalYou.length?finalYou.map(p=>teamRowHTML(p,mode)).join(''):'<div class="mut" style="padding:8px">No player bought 😢</div>';
+  $('resultAiTitle').textContent=isSP?'👥 Player 2\'s Team':isLive?'⚔️ '+oppName+'\'s Team':'🤖 AI Team';
+  $('resultAiTeam').innerHTML=finalAI.length?finalAI.map(p=>teamRowHTML(p,mode)).join(''):'<div class="mut" style="padding:8px">No player bought</div>';
+  showScreen('result');
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.remove('on'));
+  beep(won?880:330,0.18); if(won)setTimeout(()=>beep(1100,0.18),160);
+  speak(tie?'मैच टाई हो गया! दोनों ने शानदार खेला!':isSP?(won?'प्लेयर 1 जीत गया!':'प्लेयर 2 जीत गया!'):won?'बधाई हो! आपने एआई को हरा दिया!':'इस बार एआई जीत गया। अगली बोली में किस्मत आज़माओ!');
+}
+function teamRowHTML(p,mode){
+  const pts=playerPoints(p,mode);
+  const typ=p.tier==='M'?'Marquee':p.tier==='S'?'Star':p.tier==='V'||isValuePick(p)?'Value Pick ★':'Player';
+  return '<div class="teamListP"><span class="av" style="background:'+teamColor(p.team)+'">'+initials(p.name)+'</span><span><b>'+p.name+'</b> <span class="badge" style="font-size:9px">'+typ+'</span><br><span class="mut" style="font-size:11px">'+ROLE_FULL[p.role]+' • '+p.team+' • '+(p.rating?('Rating '+p.rating):'No Rating')+' • +'+pts+' pts'+(p.compulsory?' • ⚠️ Mandatory-23':'')+'</span></span><span class="pr">₹'+p.paid+' Cr</span></div>';
+}
+function rematch(){
+  const r=window._lastRematch||{mode:'quick',edition:'base'};
+  if(r.sp){startSamePhone(r.spMode||'quick');return}
+  if(r.mode==='live'){startLive();return}
+  selEdition=r.edition;selMode=r.mode==='mega'?'mega':r.mode==='biggest'?'biggest':'quick';
+  startGame(r.mode,{edition:r.edition});
+}
+function shareResult(){
+  const s=window._lastScores||{you:'?',ai:'?'};
+  const txt='🔨 Apna Auction — You vs AI\nMy Score: '+s.you+'/100 vs AI: '+s.ai+'/100\nCan you beat the AI? Play and build your Mega XI! 🏏';
+  copyText(txt);toast('Result copied 📋 Share it!');
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta)}catch(e){}
+}
+
+/* ================= CARDS SCREEN ================= */
+function renderCards(){
+  const entries=Object.entries(cards);
+  const totalBought=entries.reduce((s,[,c])=>s+c.count,0);
+  const marqueeCount=entries.filter(([nm])=>{const p=PLAYERS.find(x=>x.name===nm);return p&&p.tier==='M'}).length;
+  $('cardKinds').textContent=entries.length;
+  $('cardTotal').textContent=totalBought;
+  $('cardMarquee').textContent=marqueeCount;
+  if(!entries.length){
+    $('cardsArea').innerHTML='<div class="panel" style="text-align:center"><div style="font-size:34px">🃏</div><div class="mut" style="margin-top:6px">You have no cards yet.<br>Play 5v5 or Mega, buy a player — their card will be saved here!</div><button class="btn" style="margin-top:12px" onclick="showScreen(\'play\')">Play Now →</button></div>';
+    return;
+  }
+  const sorted=entries.sort((a,b)=>b[1].count-a[1].count);
+  $('cardsArea').innerHTML='<div class="cardsGrid">'+sorted.map(([nm,c])=>{
+    const p=PLAYERS.find(x=>x.name===nm); if(!p)return'';
+    const avg=Math.round(c.total/c.count*10)/10;
+    return '<button class="cardTile" onclick="showCardDetail(\''+nm.replace(/'/g,"\\'")+'\')"><span class="av" style="background:'+teamColor(p.team)+'">'+initials(p.name)+'</span><div class="nm">'+p.name+'</div><div class="mt">'+ROLE_FULL[p.role]+' • '+p.team+'</div><div style="margin-top:6px"><span class="badge">'+TIER_FULL[p.tier]+'</span></div><div class="mt">Owned ×'+c.count+' • Avg ₹'+avg+' Cr</div></button>';
+  }).join('')+'</div>';
+}
+function showCardDetail(nm){
+  const p=PLAYERS.find(x=>x.name===nm); const c=cards[nm]; if(!p||!c)return;
+  toast(p.name+' • '+ROLE_FULL[p.role]+(p.rating?(' • Rating '+p.rating):' • No Rating')+' • ×'+c.count+' in your collection 🃏');
+}
+
+/* ================= LEADERBOARD ================= */
+function leaderboardData(){
+  const seed=hashStr(todayStr());
+  const rnd=rng(seed);
+  const rivals=['Aarav_4821','Vihaan07','KabirKing','AnanyaPlayz','ArjunX','ReyanshOP','DiyaStar','Rohan_99','AdvaitPro','Ishita_17','VivaanGOAT','Mahi_18'];
+  const rows=rivals.map(nm=>({name:nm,score:Math.round(50+rnd()*45),me:false}));
+  const myToday=history.filter(g=>g.date===todayStr());
+  const myBest=myToday.length?Math.max.apply(null,myToday.map(g=>g.you)):0;
+  rows.push({name:username||'You (Guest)',score:myBest,me:true});
+  rows.sort((a,b)=>b.score-a.score);
+  return rows;
+}
+function renderRanks(){
+  if(FB.enabled&&FB.user){
+    $('lbPanel').innerHTML='<div style="text-align:center;padding:20px 0"><div class="spinner"></div><div class="mut">Loading the real leaderboard…</div></div>';
+    fbFetchLeaderboard().then(rows=>{
+      if(!rows||!rows.length){$('lbPanel').innerHTML='<div class="mut" style="text-align:center;padding:14px">No scores yet today. Play the first game and become #1! 🏆</div>';return}
+      const myIdx=rows.findIndex(r=>r.me);
+      let h=rows.slice(0,10).map((r,i)=>lbRowHTML(r,i+1)).join('');
+      if(myIdx>=10)h+='<div style="text-align:center;color:var(--mut);padding:6px">• • •</div>'+lbRowHTML(rows[myIdx],myIdx+1);
+      $('lbPanel').innerHTML=h+'<div class="mut" style="font-size:11px;margin-top:8px;text-align:center">Real players • Best score today • Resets at midnight • Your rank: #'+(myIdx>=0?(myIdx+1):'–')+'</div>';
+    }).catch(e=>{console.warn(e);renderRanksLocal()});
+    return;
+  }
+  renderRanksLocal();
+}
+function renderRanksLocal(){
+  const rows=leaderboardData();
+  const top=rows.slice(0,10);
+  const myIdx=rows.findIndex(r=>r.me);
+  let h=top.map((r,i)=>lbRowHTML(r,i+1)).join('');
+  if(myIdx>=10)h+='<div style="text-align:center;color:var(--mut);padding:6px">• • •</div>'+lbRowHTML(rows[myIdx],myIdx+1);
+  $('lbPanel').innerHTML=h+'<div class="mut" style="font-size:11px;margin-top:8px;text-align:center">Today\'s best score is on top • '+(rows[myIdx].score?'Your rank: #'+(myIdx+1):'Play a game today and claim your rank!')+' • Board resets at midnight</div>';
+}
+async function fbFetchLeaderboard(){
+  const t=todayStr();
+  const snap=await FB.db.collection('leaderboard').where('date','==',t).limit(200).get();
+  const rows=[];
+  snap.forEach(d=>{const v=d.data();rows.push({name:v.name||'Player',score:v.score||0,me:v.uid===FB.user.uid})});
+  rows.sort((a,b)=>b.score-a.score);
+  return rows;
+}
+function fbSaveLeaderboard(score){
+  if(!FB.enabled||!FB.user||!FB.db)return;
+  try{
+    const t=todayStr();
+    const ref=FB.db.collection('leaderboard').doc(t+'_'+FB.user.uid);
+    ref.get().then(doc=>{
+      const prev=doc.exists?(doc.data().score||0):0;
+      if(score<=prev)return null;
+      return ref.set({name:username||'Player',score:score,date:t,uid:FB.user.uid,updatedAt:Date.now()},{merge:true});
+    }).catch(e=>console.warn('LB save fail',e));
+  }catch(e){}
+}
+function lbRowHTML(r,rank){
+  const cls=r.me?' me':'';
+  const topCls=rank===1?' top1':rank===2?' top2':rank===3?' top3':'';
+  return '<div class="lbRow'+cls+topCls+'"><span class="lbRank">'+rank+'</span><span class="avatarSm" style="background:'+(r.me?'linear-gradient(135deg,var(--gold),var(--gold2))':'linear-gradient(135deg,#7dd3fc,#6366f1)')+'">'+initials(r.name)+'</span><span style="font-weight:800;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.name+(r.me?' <span class="badge pro" style="font-size:9px">YOU</span>':'')+'</span><span class="lbScore" style="color:'+(r.me?'var(--gold)':'#fff')+'">'+r.score+'</span></div>';
+}
+
+/* ================= DAILY SPIN ================= */
+function openSpin(){
+  if(spinInfo.date===todayStr()&&spinInfo.star){
+    $('spinLabel').textContent='STAR OF THE DAY ⭐';
+    $('spinName').textContent=spinInfo.star;
+    const p=PLAYERS.find(x=>x.name===spinInfo.star);
+    $('spinMeta').textContent=p?ROLE_FULL[p.role]+' • '+p.team+' • Rating '+p.rating+' • Next spin tomorrow':'';
+    $('spinBtn').textContent='✓ Spin Done for Today';$('spinBtn').disabled=true;
+  }else{
+    $('spinLabel').textContent='READY?';$('spinName').textContent='🎰';$('spinMeta').textContent='Your star will be the first player in 5v5';
+    $('spinBtn').textContent='SPIN NOW';$('spinBtn').disabled=false;
+  }
+  openModal('m-spin');
+}
+function doSpin(){
+  $('spinBtn').disabled=true;$('spinBtn').textContent='SPINNING…';
+  $('spinLabel').textContent='SPINNING…';
+  const pool=PLAYERS.filter(p=>p.rating>=83);
+  let ticks=0;
+  const iv=setInterval(()=>{
+    const p=pool[Math.floor(Math.random()*pool.length)];
+    $('spinName').textContent=p.name; $('spinMeta').textContent=ROLE_FULL[p.role]+' • '+p.team;
+    beep(500+Math.random()*400,0.05);
+    ticks++;
+    if(ticks>22){
+      clearInterval(iv);
+      const win=pool[Math.floor(Math.random()*pool.length)];
+      $('spinName').textContent=win.name;
+      $('spinMeta').textContent=ROLE_FULL[win.role]+' • '+win.team+' • Rating '+win.rating;
+      $('spinLabel').textContent='🎉 YOUR STAR!';
+      spinInfo={date:todayStr(),star:win.name};persist();
+      $('spinBtn').textContent='✓ Got It!'; $('spinBtn').disabled=true;
+      beep(880,0.15);setTimeout(()=>beep(1174,0.2),140);
+      toast('🎰 You got: '+win.name+'! will come first in your next 5v5 games');
+      renderHome();
+    }
+  },85);
+}
+
+/* ================= INVITE / ROOM / PRO / REPORT ================= */
+function copyRoomCode(){copyText($('roomCode').textContent);toast('Room code copied 📋')}
+function shareRoomWA(){
+  const code=$('roomCode').textContent;
+  let link='https://apna-auction.web.app/';
+  try{if(location.href&&location.href.indexOf('http')===0)link=location.href.split('?')[0]}catch(e){}
+  const txt=encodeURIComponent('Play Custom 1v1 on Apna Auction ⚔️ My room code: '+code+' — open the link and enter the code in Join Room! '+link);
+  try{window.open('https://wa.me/?text='+txt,'_blank')}catch(e){toast('Code: '+code)}
+}
+function openInvite(){
+  $('inviteLink').value='https://apna-auction.web.app/?ref='+(username||'guest').replace(/\s+/g,'_');
+  $('inviteProg').textContent=stats.games>=5?'Done! (demo)':'0 / 5 games';
+  openModal('m-invite');
+}
+function copyInvite(){copyText($('inviteLink').value);toast('Invite link copied 🔗 Send it to your friends!')}
+function openTerms(){openModal('m-terms')}
+function openHow(){openModal('m-how')}
+function openReport(){openModal('m-report')}
+function submitReport(){
+  const t=($('reportText').value||'').trim();
+  if(t.length<4){toast('Please describe the problem in a little detail 🐞');return}
+  const reps=LS.get('reports',[]);reps.push({text:t,date:todayStr(),ua:navigator.userAgent});LS.set('reports',reps);
+  $('reportText').value='';closeModal('m-report');toast('Report sent 🐞 Thank you!');
+}
+let roomFormat='quick';
+function setRoomFormat(f){roomFormat=f;document.querySelectorAll('#roomFormatSeg button').forEach(b=>b.classList.toggle('on',b.dataset.fmt===f))}
+function openRoom(){
+  $('roomWait').style.display='none';$('roomBtn').style.display='';
+  const n=$('roomModeNote');
+  if(n){if(FB.enabled){n.innerHTML='✅ <b style="color:var(--green)">REAL MODE ON</b> — your friend will join from another phone. Both of you must sign in on the same live link.'}else{n.innerHTML='⚠️ <b style="color:var(--gold)">Demo mode:</b> to connect a real friend, first add Firebase config from <b>LIVE_GUIDE</b> (5 min, free). Without it a fake friend will join — only to test the flow.'}}
+  openModal('m-room');
+}
+function createRoom(){
+  const code=Math.random().toString(36).slice(2,8).toUpperCase();
+  if(FB.enabled){
+    if(!FB.user){toast('Sign in before creating a room (Google/username login at the top)');openModal('m-login');return}
+    $('roomCode').textContent=code;
+    $('roomWait').style.display='';$('roomBtn').style.display='none';
+    $('roomWaitTxt').textContent='Creating room… send the code to your friend, match starts as soon as they join!';
+    fbCreateRoom(code).catch(e=>{console.warn(e);$('roomWaitTxt').textContent='Room could not be created — check your internet or Firebase config (see LIVE_GUIDE).';});
+    return;
+  }
+  $('roomCode').textContent=code;
+  $('roomWait').style.display='';$('roomBtn').style.display='none';
+  const friend=($('roomFriend').value||'').trim()||randomOpponent();
+  $('roomWaitTxt').textContent='Waiting for your friend… Room stays open for 15 minutes.';
+  setTimeout(()=>{
+    $('roomWaitTxt').textContent='✅ '+friend+' joined the room! Match starting…';
+    beep(880,0.15);
+    setTimeout(()=>{
+      closeModal('m-room');
+      {const gm=roomFormat==='mega'?'mega':'live';startGame(gm,{opponent:friend,edition:'base',private:true,remote:{code:'',role:'sim'}});}
+    },700);
+  },2400);
+}
+async function joinRoom(){
+  const code=($('roomJoinCode').value||'').trim().toUpperCase();
+  if(code.length<4){toast('Enter a valid room code (6 characters)');return}
+  if(FB.enabled){
+    if(!FB.user){toast('Sign in first, then join the room');openModal('m-login');return}
+    try{await fbJoinRoom(code)}catch(e){console.warn(e);toast(e.message||'Could not join the room')}
+    return;
+  }
+  closeModal('m-room');
+  {const gm=roomFormat==='mega'?'mega':'live';startGame(gm,{opponent:'Friend_'+code.slice(0,4),edition:'base',private:true,remote:{code:'',role:'sim'}});}
+}
+/* ================= FIREBASE ROOMS (REAL 1v1 LIVE) =================
+   Host-authoritative sync: host apna existing game engine chalata hai,
+   har change Firestore pe push karta hai; guest mirror screen pe
+   wahi state dekhta hai aur bid/pass/lelo intents bhejta hai. */
+async function fbCreateRoom(code){
+  FB.roomCode=code;FB.roomRole='host';FB.processedIntents={};FB.guestUid='';
+  await FB.db.collection('rooms').doc(code).set({status:'waiting',hostUid:FB.user.uid,hostName:username||'Host',guestUid:null,guestName:'',edition:'base',format:roomFormat||'quick',createdAt:Date.now()});
+  FB.roomUnsub=FB.db.collection('rooms').doc(code).onSnapshot(doc=>{
+    const v=doc.data();if(!v)return;
+    if(v.guestUid)FB.guestUid=v.guestUid;
+    if(v.status==='playing'&&v.guestUid&&(!G||!G.remoteHost)){
+      closeModal('m-room');
+      {const gm=v.format==='mega'?'mega':'live';startGame(gm,{opponent:v.guestName||'Friend',edition:v.edition||'base',private:true,remote:{code:FB.roomCode,role:'host'}});}
+    }
+  },err=>console.warn(err));
+}
+async function fbJoinRoom(code){
+  FB.roomCode=code;FB.roomRole='guest';FB.processedIntents={};
+  const ref=FB.db.collection('rooms').doc(code);
+  const doc=await ref.get();
+  if(!doc.exists)throw new Error('Room not found — check the code');
+  const v=doc.data();
+  if(v.status!=='waiting')throw new Error('This room is full or has ended');
+  await ref.update({status:'playing',guestUid:FB.user.uid,guestName:username||'Guest',joinedAt:Date.now()});
+  closeModal('m-room');
+  toast('Joined the room! ⚔️ Host is starting the game…');
+  fbListenGuestRoom(ref);
+}
+function fbListenGuestRoom(ref){
+  FB.roomUnsub=ref.onSnapshot(doc=>{
+    const v=doc.data();if(!v)return;
+    if(v.status==='finished'){fbGuestFinish(v);return}
+    if(v.status==='abandoned'){fbGuestCleanup();G=null;document.body.classList.remove('in-game');showScreen('home');toast('Opponent left the match');return}
+    if(v.state)fbRenderGuest(v.state,v);
+  },err=>console.warn(err));
+}
+function fbListenIntents(){
+  if(!FB.enabled||!FB.roomCode)return;
+  try{if(FB.intentUnsub)FB.intentUnsub()}catch(e){}
+  FB.intentUnsub=FB.db.collection('rooms').doc(FB.roomCode).collection('intents').orderBy('ts').onSnapshot(snap=>{
+    snap.docChanges().forEach(ch=>{
+      if(ch.type!=='added')return;
+      const id=ch.doc.id;if(FB.processedIntents[id])return;FB.processedIntents[id]=1;
+      const it=ch.doc.data();
+      if(FB.guestUid&&it.uid!==FB.guestUid)return;
+      fbApplyGuestIntent(it);
+    });
+  },err=>console.warn(err));
+}
+function fbApplyGuestIntent(it){
+  if(!G||G.remoteGuest||G.between||!G.current)return;
+  if(it.round!==undefined&&it.round!==G.seen)return;
+  if(it.type==='bid'){
+    const amt=it.amount;
+    const cap=maxAffordable(G.purseAI,G.teamAI.length);
+    if(G.aiPassed||!(amt>G.currentBid)||amt>cap)return;
+    G.currentBid=amt;G.highBidder='ai';G.timeLeft=G.timerMax;updateTimerUI();
+    feed('⚔️ <b>'+G.opponentName+'</b> bid <b>'+fmt(amt)+'</b>','f-ai');
+    beep(440,0.12,'triangle');
+    renderBidArea();fbPushState();
+  }else if(it.type==='pass'){
+    aiPass(false);
+  }else if(it.type==='lelo'){
+    if(G.highBidder==='ai'){feed('🤝 <b>'+G.opponentName+'</b> pressed <b>“Let Them Take It”</b> — player goes to you for '+fmt(G.currentBid)+' me!','f-you');awardPlayer('you',G.currentBid,'lelo');}
+  }
+}
+function fbPushState(){
+  if(!FB.enabled||!G||!G.remoteHost||!FB.roomCode)return;
+  try{
+    const pl=G.current;
+    const st={
+      player:pl?{name:pl.name,role:pl.role,team:pl.team,base:pl.base,rating:pl.rating,tier:pl.tier}:null,
+      currentBid:G.currentBid,
+      leader:G.highBidder==='you'?'host':G.highBidder==='ai'?'guest':null,
+      deadline:G.between?0:Date.now()+Math.round(G.timeLeft*1000),
+      timerMax:G.timerMax,fmt:G.mode,between:G.between,event:G._event||'',feed:G._lastFeed||'',
+      phase:G.phase,seen:G.seen,totalQ:G.totalQ,target:G.target,
+      hostTeam:G.teamYou,guestTeam:G.teamAI,purseHost:G.purseYou,purseGuest:G.purseAI,
+      hostPassed:G.youPassed,guestPassed:G.aiPassed
+    };
+    FB.db.collection('rooms').doc(FB.roomCode).set({status:'playing',state:st,updatedAt:Date.now()},{merge:true}).catch(()=>{});
+  }catch(e){}
+}
+function fbPushFinish(){
+  if(!FB.enabled||!G||!G.remoteHost||!FB.roomCode)return;
+  try{FB.db.collection('rooms').doc(FB.roomCode).set({status:'finished',final:{hostTeam:G.teamYou,guestTeam:G.teamAI,purseHost:G.purseYou,purseGuest:G.purseAI}},{merge:true}).catch(()=>{})}catch(e){}
+  setTimeout(()=>fbGuestCleanup(),3000);
+}
+async function fbSendIntent(type,amount){
+  if(!FB.enabled||!FB.roomCode||!FB.user)return;
+  try{await FB.db.collection('rooms').doc(FB.roomCode).collection('intents').add({uid:FB.user.uid,type:type,amount:amount||0,round:G?G.seen:0,ts:Date.now()})}catch(e){console.warn(e);toast('Problem sending bid — check your internet')}
+}
+function fbGuestPass(){
+  if(!G||G.between||G.youPassed)return;
+  G.youPassed=true;
+  fbSendIntent('pass',0);
+  feed('🙅 You <b>passed</b>','f-you');
+  fbRenderGuestBids({});
+}
+function fbGuestBidOptions(){
+  if(!G||!G.current||G.teamYou.length>=G.target)return[];
+  const cap=G.purseYou-Math.max(0,(G.target-G.teamYou.length)-1)*1;
+  let cand=!G.currentBid?[G.current.base,G.current.base+1,G.current.base+2,G.current.base+4]:[G.currentBid+1,G.currentBid+2,G.currentBid+3];
+  return cand.filter((v,i)=>cand.indexOf(v)===i&&v>G.currentBid&&v<=cap).slice(0,4);
+}
+function fbGuestBid(amt){
+  if(!G||!G.remoteGuest||G.between||G.youPassed)return;
+  G.youPassed=true;
+  fbSendIntent('bid',amt);
+  feed('💰 Your bid sent <b>'+fmt(amt)+'</b> — host confirmation…','f-you');
+  fbRenderGuestBids({});
+}
+function fbRenderGuest(st,room){
+  if(!st)return;
+  if(!G||!G.remoteGuest){
+    G={remoteGuest:true,remoteHost:false,mode:'live',fmt:st.fmt||'live',target:st.target||5,teamYou:st.guestTeam||[],teamAI:st.hostTeam||[],purseYou:st.purseGuest,purseAI:st.purseHost,current:null,currentBid:0,highBidder:null,youPassed:false,aiPassed:false,between:true,timeLeft:0,timerMax:st.timerMax||10,seen:st.seen||0,totalQ:st.totalQ||10,phase:st.phase||'main',opponentName:room.hostName||'Host',isLive:true,roomCode:FB.roomCode,_lastSeenFeed:''};
+    showScreen('game');document.body.classList.add('in-game');
+    $('gModeBadge').textContent='LIVE • CUSTOM 1v1 • '+(st.fmt==='mega'?'MEGA 11v11':'QUICK 5v5');
+    $('gEdBadge').textContent=(room.edition||'base').toUpperCase();
+    $('youNameLbl').textContent=(username||'YOU').toUpperCase();
+    $('aiNameLbl').textContent=G.opponentName.toUpperCase();
+    $('aiTeamTitle').textContent='HOST TEAM';
+    $('feed').innerHTML='';
+    feed('⚔️ <b>Private Room match!</b> You are the guest — bid against <b>'+G.opponentName+'</b> (host).','f-good');
+    if(!FB.guestTimerInt){
+      FB.guestTimerInt=setInterval(()=>{
+        if(!G||!G.remoteGuest)return;
+        const left=Math.max(0,Math.round(((G._deadline||0)-Date.now())/1000));
+        $('timerNum').textContent=G.between?'–':left;
+        $('timerNum').classList.toggle('low',!G.between&&left<=3);
+        const bar=$('timerBar');
+        if(!G.between){bar.style.width=Math.max(0,left/G.timerMax*100)+'%';bar.classList.toggle('low',left<=3)}
+        $('roundLbl').textContent='PLAYER '+(G.seen||0)+'/'+(G.totalQ||10);
+      },200);
+    }
+  }
+  G.teamYou=st.guestTeam||[];G.teamAI=st.hostTeam||[];G.purseYou=st.purseGuest;G.purseAI=st.purseHost;
+  G.currentBid=st.currentBid||0;G.between=!!st.between;G.seen=st.seen||0;G.totalQ=st.totalQ||G.totalQ;G.phase=st.phase||'main';
+  G.youPassed=!!st.guestPassed;G.aiPassed=!!st.hostPassed;
+  G.highBidder=st.leader==='guest'?'you':st.leader==='host'?'ai':null;
+  G._deadline=st.deadline||0;G.timerMax=st.timerMax||10;G.fmt=st.fmt||G.fmt||'live';
+  $('gPhaseBadge').style.display=st.phase==='unsold'?'':'none';
+  if(st.player){
+    const key=st.player.name+'_'+(st.seen||'');
+    if(G._mirrorKey!==key){G.current=st.player;G._mirrorKey=key;showPlayer(st.player)}
+  }
+  updatePurses();renderTeams();
+  if(st.feed&&st.feed!==G._lastSeenFeed){G._lastSeenFeed=st.feed;feed(st.feed)}
+  fbRenderGuestBids(st);
+}
+function fbRenderGuestBids(st){
+  if(!G||!G.remoteGuest)return;
+  const bs=$('bidStatus'),chips=$('bidChips');
+  if(G.between){
+    if(st&&st.event&&st.event.indexOf('SOLD')===0){
+      const parts=st.event.split(':');
+      const stamp=$('soldStamp');stamp.textContent='SOLD • '+fmt(parts[2]);stamp.className='soldStamp';stamp.style.display='';
+      bs.innerHTML='<div class="big '+(parts[1]==='guest'?'gold':'')+'" style="'+(parts[1]==='host'?'color:#ffb0b6':'')+'">🔨 SOLD to '+(parts[1]==='guest'?'YOU':G.opponentName)+' — '+fmt(parts[2])+'</div>';
+    }else if(st&&st.event==='UNSOLD'){
+      const stamp=$('soldStamp');stamp.textContent='UNSOLD';stamp.className='soldStamp unsold';stamp.style.display='';
+      bs.innerHTML='<div class="big" style="color:#ffb0b6">No bids — UNSOLD</div>';
+    }else bs.innerHTML='<div class="big">…</div>';
+    chips.innerHTML='';$('leloBtn').style.display='none';return;
+  }
+  $('soldStamp').style.display='none';
+  if(G.highBidder==='you'){
+    bs.innerHTML='<div class="big gold">🏆 You are leading — '+fmt(G.currentBid)+'</div><div class="small">If the host outbids, press "Let Them Take It".</div>';
+    chips.innerHTML='';
+    $('passBtn').textContent='✓ You Are Winning';$('passBtn').disabled=true;$('leloBtn').style.display='none';
+  }else if(G.highBidder==='ai'){
+    bs.innerHTML='<div class="big" style="color:#ffb0b6">'+G.opponentName+' is leading — '+fmt(G.currentBid)+'</div><div class="small">'+(G.youPassed?'Bid sent — the host will confirm.':'Outbid or press Let Them Take It!')+'</div>';
+    $('passBtn').textContent='Pass 🙅';$('passBtn').disabled=G.youPassed;
+    const ll=$('leloBtn');ll.style.display=G.youPassed?'none':'';ll.textContent='Let Them Take It → Host';
+    const opts=G.youPassed?[]:fbGuestBidOptions();
+    chips.innerHTML=opts.map(v=>'<button class="chip" onclick="fbGuestBid('+v+')"><div class="amt">₹'+v+' Cr</div><div class="sub">OUTBID</div></button>').join('');
+  }else{
+    bs.innerHTML='<div class="big">Bidding OPEN!</div><div class="small">'+(G.youPassed?'Your bid has been sent to the host — waiting for confirmation.':G.aiPassed?(G.opponentName+' has passed. You are the only one left!'):'Tap a price to bid!')+'</div>';
+    $('passBtn').textContent='Pass 🙅';$('passBtn').disabled=G.youPassed;$('leloBtn').style.display='none';
+    const opts=G.youPassed?[]:fbGuestBidOptions();
+    chips.innerHTML=opts.map(v=>'<button class="chip" onclick="fbGuestBid('+v+')"><div class="amt">₹'+v+' Cr</div><div class="sub">'+(v===G.current.base?'BASE':'BID')+'</div></button>').join('');
+  }
+  $('gameActions').style.gridTemplateColumns=(G.highBidder==='ai'&&!G.youPassed)?'1fr 1fr':'1fr';
+}
+function fbGuestFinish(room){
+  const f=room.final;if(!f)return;
+  const hostName=room.hostName||'Host';
+  const cm=(G&&G.fmt==='mega')?'mega':'quick';
+  const youS=calcScore(f.guestTeam,f.purseGuest,cm);
+  const oppS=calcScore(f.hostTeam,f.purseHost,cm);
+  const won=youS.total>oppS.total,tie=youS.total===oppS.total;
+  const t=todayStr();
+  if(stats.lastDate===t)stats.streak=Math.max(1,stats.streak||1);
+  else if(stats.lastDate===yesterdayStr())stats.streak=(stats.streak||0)+1;
+  else stats.streak=1;
+  stats.lastDate=t;stats.games++;if(won)stats.wins++;stats.best=Math.max(stats.best||0,youS.total);
+  history.push({date:t,you:youS.total,ai:oppS.total,modeLabel:(cm==='mega'?'Live Mega (Room)':'Live 5v5 (Room)'),editionName:'Base',opp:hostName});
+  if(history.length>60)history=history.slice(-60);
+  f.guestTeam.forEach(px=>{const c=cards[px.name]||{count:0,total:0};c.count++;c.total+=px.paid;cards[px.name]=c});
+  window._lastScores={you:youS.total,ai:oppS.total};
+  window._lastRematch={mode:'live',edition:'base'};
+  G=null;persist();if(won)fbSaveLeaderboard(youS.total);fbGuestCleanup();
+  document.body.classList.remove('in-game');
+  const verdict=tie?'🤝 MATCH TIE!':won?'🏆 YOU WIN!':'😢 HOST WINS';
+  const vc=tie?'var(--cyan)':won?'var(--gold)':'#ffb0b6';
+  $('resultHero').innerHTML='<div class="badge blue">PRIVATE ROOM RESULT</div><div style="font-size:24px;font-weight:900;margin-top:8px;color:'+vc+'">'+verdict+'</div><div class="mut">vs '+hostName+' • Live 5v5</div><div class="bigScore"><div class="sc"><div class="n gold">'+youS.total+'</div><div class="l gold">YOU</div></div><div class="vsT">vs</div><div class="sc"><div class="n" style="color:#ffb0b6">'+oppS.total+'</div><div class="l" style="color:#ffb0b6">'+hostName.toUpperCase().slice(0,14)+'</div></div></div><div class="mut">You score /100 • Host score /100</div>';
+  function grow(label,y,a,detail){return '<tr><td>'+label+(detail?'<br><span style="font-size:10px;color:var(--mut)">'+detail+'</span>':'')+'</td><td style="color:var(--gold);font-weight:800">'+y+'</td><td style="color:#ffb0b6;font-weight:800">'+a+'</td></tr>'}
+  $('resultTable').innerHTML='<table class="scoreTable"><tr><th>CATEGORY</th><th>YOU</th><th>'+hostName.toUpperCase().slice(0,12)+'</th></tr>'+grow('⭐ Players (max 50)',youS.players,oppS.players)+grow('🏏 Team Shape (25)',youS.shape,oppS.shape,youS.shapeDetail)+grow('💰 Money Left (max 10)',youS.money,oppS.money)+grow('🧠 Auction Skill (15)',youS.skill,oppS.skill)+((youS.penalty||oppS.penalty)?grow('➖ Empty Slot (−4 each)','−'+youS.penalty,'−'+oppS.penalty):'')+'<tr class="tot"><td>TOTAL /100</td><td>'+youS.total+'</td><td>'+oppS.total+'</td></tr></table>';
+  $('resultYouTeam').innerHTML=f.guestTeam.length?f.guestTeam.map(px=>teamRowHTML(px,cm)).join(''):'<div class="mut" style="padding:8px">No player bought</div>';
+  $('resultAiTitle').textContent='⚔️ '+hostName+'\'s Team';
+  $('resultAiTeam').innerHTML=f.hostTeam.length?f.hostTeam.map(px=>teamRowHTML(px,cm)).join(''):'<div class="mut" style="padding:8px">No player bought</div>';
+  showScreen('result');
+  document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.remove('on'));
+  beep(won?880:330,0.18);
+  speak(tie?'मैच टाई हो गया!':won?'बधाई हो! आप जीत गए!':'इस बार होस्ट जीत गया।');
+}
+function fbGuestCleanup(){
+  try{if(FB.roomUnsub)FB.roomUnsub()}catch(e){}
+  try{if(FB.intentUnsub)FB.intentUnsub()}catch(e){}
+  if(FB.guestTimerInt){clearInterval(FB.guestTimerInt);FB.guestTimerInt=null}
+  FB.roomUnsub=null;FB.intentUnsub=null;
+}
+function fbAbandonRoom(){
+  try{if(FB.enabled&&FB.roomCode)FB.db.collection('rooms').doc(FB.roomCode).set({status:'abandoned'},{merge:true}).catch(()=>{})}catch(e){}
+  fbGuestCleanup();
+}
+/* ================= LANGUAGE (English / Hindi) =================
+   English is the default with a pure English UI.
+   Hindi mode translates the UI to Hindi (Devanagari) via the dictionary below.
+   Dynamic renders (feed, result, toasts) auto-translate via MutationObserver.
+   The choice is saved on this device. */
+let lang='en';
+try{lang=LS.get('lang','en')||'en'}catch(e){}
+const LANG_HI={
+ "How to Play": "कैसे खेलें",
+ "Read How to Play →": "कैसे खेलें →",
+ "Play Now →": "अभी खेलें →",
+ "Play Mega →": "मेगा खेलें →",
+ "Play Biggest →": "बिगेस्ट खेलें →",
+ "Play Biggest Auction →": "बिगेस्ट नीलामी खेलें →",
+ "Play With a Friend": "दोस्त के साथ खेलें",
+ "Play with friends": "दोस्तों के साथ खेलें",
+ "Create Custom Room →": "कस्टम रूम बनाएं →",
+ "Create Room": "रूम बनाएं",
+ "Join Room →": "रूम जॉइन करें →",
+ "Send on WhatsApp": "WhatsApp पर भेजें",
+ "View All →": "सभी देखें →",
+ "Find Opponent →": "प्रतिद्वंद्वी खोजें →",
+ "Start Auction →": "नीलामी शुरू करें →",
+ "Start 2P Match →": "2P मैच शुरू करें →",
+ "Play Again": "फिर से खेलें",
+ "Share Result": "परिणाम साझा करें",
+ "Report a Problem": "समस्या रिपोर्ट करें",
+ "Send Report": "रिपोर्ट भेजें",
+ "Describe the problem…": "समस्या लिखें…",
+ "Choose Edition": "एडिशन चुनें",
+ "Edition": "संस्करण",
+ "AI Level": "AI का स्तर",
+ "Relaxed": "आरामदायक",
+ "Balanced": "संतुलित",
+ "Champion AI": "चैंपियन AI",
+ "Live/Friend": "लाइव/दोस्त",
+ "2P Phone": "2P फ़ोन",
+ "DAY STREAK": "लगातार दिन",
+ "BEST SCORE": "सर्वोच्च स्कोर",
+ "GAMES PLAYED": "खेले गए मैच",
+ "UNIQUE CARDS": "अलग कार्ड",
+ "TOTAL BOUGHT": "कुल खरीदे गए",
+ "Last 10 Games": "पिछले 10 मैच",
+ "Leaderboard →": "लीडरबोर्ड →",
+ "Today's Leaderboard": "आज की लीडरबोर्ड",
+ "Your score": "आपका स्कोर",
+ "AI / Rival score": "AI / प्रतिद्वंद्वी का स्कोर",
+ "Chart starts at 40": "चार्ट 40 से शुरू होता है",
+ "Titles": "उपाधियाँ",
+ "Daily Rewards": "दैनिक पुरस्कार",
+ "Daily Spin": "दैनिक स्पिन",
+ "Invite Friends": "दोस्तों को बुलाएं",
+ "Custom 1v1": "कस्टम 1v1",
+ "Everything is FREE!": "सब कुछ मुफ़्त है!",
+ "My Cards": "मेरे कार्ड",
+ "Upcoming Features": "आने वाली सुविधाएं",
+ "Terms & Privacy Policy": "नियम और गोपनीयता नीति",
+ "Terms & Privacy": "नियम और गोपनीयता",
+ "Scoring (out of 100)": "स्कोरिंग (100 में से)",
+ "How does scoring work?": "स्कोरिंग कैसे काम करती है?",
+ "Players up to": "खिलाड़ियों, अधिकतम",
+ "Team shape": "टीम संरचना",
+ "Money left": "बचा हुआ पैसा",
+ "Auction skill": "नीलामी कौशल",
+ "Empty slot": "खाली स्थान",
+ "Empty Slot": "खाली स्थान",
+ "Team Shape (25)": "टीम संरचना (25)",
+ "Money Left (max 10)": "बचा पैसा (अधिकतम 10)",
+ "Auction Skill (15)": "नीलामी कौशल (15)",
+ "Players (max 50)": "खिलाड़ी (अधिकतम 50)",
+ "Bidding OPEN!": "बोली शुरू!",
+ "Bidding Open!": "बोली शुरू!",
+ "UNSOLD ROUND": "अनसोल्ड राउंड",
+ "UNSOLD": "अनसोल्ड",
+ "SOLD to": "बिक गया",
+ "SOLD": "बिक गया",
+ "No Rating": "रेटिंग नहीं",
+ "BASE PRICE": "आधार मूल्य",
+ "YOUR TEAM": "आपकी टीम",
+ "Your Team": "आपकी टीम",
+ "AI TEAM": "AI टीम",
+ "Your": "आपका",
+ "YOU": "आप",
+ "You": "आप",
+ "PLAYER": "खिलाड़ी",
+ "Players": "खिलाड़ी",
+ "Player": "खिलाड़ी",
+ "players": "खिलाड़ी",
+ "Pass": "पास",
+ "Let Them Take It": "उन्हें लेने दें",
+ "Let AI Take It": "AI को लेने दें",
+ "You are leading": "आप आगे हैं",
+ "AI is leading": "AI आगे है",
+ "You Are Winning": "आप जीत रहे हैं",
+ "You are already winning!": "आप पहले से जीत रहे हैं!",
+ "You WIN!": "आप जीत गए!",
+ "YOU WIN!": "आप जीत गए!",
+ "PLAYER 1 WINS!": "खिलाड़ी 1 जीत गया!",
+ "PLAYER 2 WINS!": "खिलाड़ी 2 जीत गया!",
+ "AI WINS": "AI जीत गया",
+ "HOST WINS": "HOST जीत गया",
+ "MATCH TIE!": "मैच बराबर!",
+ "No bids — UNSOLD": "कोई बोली नहीं — अनसोल्ड",
+ "No player bought": "कोई खिलाड़ी नहीं खरीदा",
+ "No players yet": "अभी कोई खिलाड़ी नहीं",
+ "Your rank:": "आपकी रैंक:",
+ "Spin Done for Today": "आज का स्पिन हो गया",
+ "SPINNING…": "घूम रहा है…",
+ "SPIN NOW": "अभी घुमाएं",
+ "READY?": "तैयार?",
+ "YOUR STAR!": "आपका सितारा!",
+ "YOUR SPIN STAR": "आपका स्पिन सितारा",
+ "Got It!": "मिल गया!",
+ "Sign In with Google": "Google से साइन इन करें",
+ "Sign In": "साइन इन",
+ "Continue with Username →": "यूज़रनेम से आगे बढ़ें →",
+ "Play as Guest": "अतिथि के रूप में खेलें",
+ "Guest": "अतिथि",
+ "Profile": "प्रोफ़ाइल",
+ "Save Username": "यूज़रनेम सेव करें",
+ "Delete My Account & Data": "मेरा खाता व डेटा हटाएं",
+ "Change your username or delete all your data.": "अपना यूज़रनेम बदलें या सारा डेटा हटाएं।",
+ "Close": "बंद करें",
+ "Welcome,": "स्वागत है,",
+ "Username updated": "यूज़रनेम अपडेट हो गया",
+ "Your name:": "आपका नाम:",
+ "Choose format:": "प्रारूप चुनें:",
+ "Waiting for your friend…": "आपके दोस्त का इंतज़ार है…",
+ "Room stays open for 15 minutes.": "रूम 15 मिनट खुला रहेगा।",
+ "Finding an opponent…": "प्रतिद्वंद्वी खोजा जा रहा है…",
+ "Copy Link": "लिंक कॉपी करें",
+ "Create a room": "रूम बनाएं",
+ " bid ": " ने बोली लगाई ",
+ "has passed": "पास कर चुका है",
+ "passed": "पास किया",
+ "You bid": "आपने बोली लगाई",
+ "You left the game": "आपने खेल छोड़ दिया",
+ "Auction started!": "नीलामी शुरू हुई!",
+ "The first player is coming…": "पहला खिलाड़ी आ रहा है…",
+ "In short": "संक्षेप में",
+ "What we collect": "हम क्या एकत्र करते हैं",
+ "Where data lives": "डेटा कहां रहता है",
+ "Contact": "संपर्क",
+ "Last updated:": "अंतिम अपडेट:",
+ "Home": "होम",
+ "Play": "खेलें",
+ "Ranks": "रैंकिंग",
+ "Referral progress:": "रेफ़रल प्रगति:",
+ "/ 5 games": "/ 5 मैच",
+ "Owned ×": "मेरे पास ×",
+ "XI complete": "XI पूरी",
+ "Your team is full": "आपकी टीम भरी हुई है",
+ "Team is full": "टीम भरी हुई है",
+ "first player": "पहला खिलाड़ी",
+ "Today's best score is on top • ": "आज का सर्वोच्च स्कोर सबसे ऊपर है • "
+};
+const LANG_KEYS=Object.keys(LANG_HI).sort((a,b)=>b.length-a.length);
+function translateText(str){
+  if(lang!=='hi'||!str)return str;
+  let out=str;
+  for(let i=0;i<LANG_KEYS.length;i++){const k=LANG_KEYS[i];if(out.indexOf(k)!==-1)out=out.split(k).join(LANG_HI[k]);}
+  return out;
+}
+let _translating=false;
+function translateNode(node){
+  if(lang!=='hi'||!node||_translating)return;
+  if(typeof document==='undefined'||!document.createTreeWalker||typeof NodeFilter==='undefined')return;
+  _translating=true;
+  try{
+    if(node.nodeType===3){const o=node.nodeValue;const n=translateText(o);if(n!==o)node.nodeValue=n;return}
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{acceptNode(n){
+      const par=n.parentElement;
+      if(par&&(par.id==='timerNum'||par.tagName==='SCRIPT'||par.tagName==='STYLE'||par.tagName==='INPUT'||par.tagName==='TEXTAREA'))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+    let cur;
+    while(cur=walker.nextNode()){const o=cur.nodeValue;const n=translateText(o);if(n!==o)cur.nodeValue=n;}
+  }catch(e){}
+  _translating=false;
+}
+let _tObs=null,_tTimer=null;
+function startLangObserver(){
+  if(lang!=='hi'||typeof MutationObserver==='undefined')return;
+  if(_tObs)return;
+  _tObs=new MutationObserver(()=>{
+    if(_translating)return;
+    clearTimeout(_tTimer);
+    _tTimer=setTimeout(()=>{try{translateNode(document.body)}catch(e){}},250);
+  });
+  try{_tObs.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+}
+function toggleLang(){
+  lang=lang==='hi'?'en':'hi';
+  try{LS.set('lang',lang)}catch(e){}
+  location.reload();
+}
+/* ================= INIT ================= */
+(function init(){
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  try{$('langBtn').textContent=lang==='hi'?'EN':'हिंदी'}catch(e){}
+  try{document.querySelectorAll('input,textarea').forEach(el=>{if(el.placeholder)el.placeholder=translateText(el.placeholder)})}catch(e){}
+  if(lang==='hi'){try{document.title='Apna Auction — आप बनाम AI'}catch(e){} translateNode(document.body); startLangObserver();}
+  try{if('speechSynthesis' in window){speechSynthesis.getVoices();window.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices()}catch(e){}});document.addEventListener('pointerdown',()=>{try{if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.getVoices()}catch(e){}})}}catch(e){}
+  refreshTop();renderHome();renderEditions();renderPlaySummary();
+  if(!username)setTimeout(()=>openModal('m-login'),350);
+  $('loginName').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+  $('profileName').addEventListener('keydown',e=>{if(e.key==='Enter')saveProfile()});
+  if(FIREBASE_CONFIG.enabled)fbLoadSDK();
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ff21fa4ca847ce',t:'MTc5ODI3ODExNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ff21fa4ca847ce',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
